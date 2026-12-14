@@ -1,0 +1,16 @@
+{
+  "noise_counts_lo": 2300000.0,
+  "noise_counts_hi": 7960000.0,
+  "noise_gauss_lo": 1e-06,
+  "noise_gauss_hi": 0.00012,
+  "noise_corr": [
+    0.857,
+    0.601,
+    0.39,
+    0.241,
+    0.156
+  ],
+  "rwp_counts": 5920000.0,
+  "rwp_sigma_gauss": 0.0,
+  "_source": "measure_real_noise.py (pairs) on data/real/real_patterns_2theta.npz, 1500 frames"
+}

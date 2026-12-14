@@ -1,0 +1,32 @@
+data_107894-ICSD
+_database_code_ICSD 107894
+_chemical_formula_sum 'Al0.5 Ti0.5 V1'
+_cell_length_a 3.19
+_cell_length_b 3.19
+_cell_length_c 3.19
+_cell_angle_alpha 90.
+_cell_angle_beta 90.
+_cell_angle_gamma 90.
+_cell_volume 29.91
+_cell_formula_units_Z 1
+_space_group_name_H-M_alt 'I m -3 m'
+_space_group_IT_number 229
+loop_
+_atom_type_symbol
+_atom_type_oxidation_number
+Al0+ 0
+Ti0+ 0
+V0+ 0
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_symmetry_multiplicity
+_atom_site_Wyckoff_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_B_iso_or_equiv
+_atom_site_occupancy
+Al1 Al0+ 2 a 0 0 0 . .25
+Ti1 Ti0+ 2 a 0 0 0 . .25
+V1 V0+ 2 a 0 0 0 . .5

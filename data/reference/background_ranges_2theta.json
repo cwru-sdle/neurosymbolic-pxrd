@@ -1,0 +1,31 @@
+{
+  "bkg_frac": [
+    0.02889,
+    0.4893
+  ],
+  "bkg_c1_frac": [
+    -0.2543,
+    -0.08111
+  ],
+  "bkg_c2_frac": [
+    -0.1784,
+    0.09451
+  ],
+  "bkg_c3_frac": [
+    -0.125,
+    0.1257
+  ],
+  "bkg_c4_frac": [
+    -0.07735,
+    0.178
+  ],
+  "bkg_c5_frac": [
+    -0.1337,
+    0.1181
+  ],
+  "bkg_c6_frac": [
+    -0.09735,
+    0.05568
+  ],
+  "_source": "check_bkg_prior.py on data/real/real_patterns_2theta.npz, 7794 frames"
+}

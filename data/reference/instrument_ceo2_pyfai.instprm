@@ -1,0 +1,14 @@
+#GSAS-II instrument parameter file; widths from CeO2 ff_000170 (pyFAI 2th axis, LeBail, a=5.41165); Lam/Zero nominal
+Type:PXC
+Lam:0.1839
+Zero:0.0
+Polariz.:0.99
+U:7.109107619235988
+V:0.006006909773587591
+W:1.5250923663320723
+X:0.5190595365670371
+Y:0.8152870950438106
+Z:0.0
+SH/L:0.002
+Azimuth:0.0
+Bank:1.0

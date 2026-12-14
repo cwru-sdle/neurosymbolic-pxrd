@@ -1,0 +1,40 @@
+# Generated corpora, model checkpoints, experimental datasets, and outputs
+corpus/
+runs/
+results/
+data/raw/
+data/real/
+data/labels/
+logs/
+
+# Model weights & binary data caches (keep data/reference/ tracked)
+*.ckpt
+*.pt
+*.pth
+*.ge2
+*.tif
+*.tiff
+*.npz
+!data/reference/**
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+ENV/
+
+# Editor, notebook & OS metadata
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,3379 @@
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix g2: <https://cwrusdle.bitbucket.io/xrdsim/gsas2#> .
+@prefix mds: <https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xrdsim: <https://cwrusdle.bitbucket.io/xrdsim/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+xrdsim: a owl:Ontology ;
+    rdfs:label "XRD Powder Diffraction Simulation & Causal KG Ontology"@en ;
+    rdfs:comment "Ontology for simulating polycrystalline powder X-ray diffraction patterns and encoding causal knowledge graphs that explain each pattern feature in terms of microstructural and instrumental causes."@en ;
+    owl:versionInfo "0.5.0" .
+
+xrdsim:AdditiveShiftRule a xrdsim:CombinationRule ;
+    rdfs:label "Additive Shift Rule"@en ;
+    skos:definition "position = reference position + sum of shiftMagnitude over the position's contributions (deg 2-theta; the q-space twin uses shiftMagnitudeQ)."@en .
+
+xrdsim:AirScatterDecayShape a owl:Class ;
+    rdfs:label "Air Scatter Decay Shape"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "exp(-2 theta / w), 2 theta in degrees (value 1 at 2 theta = 0): phenomenological decay of the primary-beam air scatter seen by the detector; w is a property of the instrument's beam path and slits, not of the scan window."@en .
+
+xrdsim:AlphaBetaTransformationCurve a owl:Class ;
+    rdfs:label "Alpha-Beta Transformation Curve"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw .
+
+xrdsim:AmorphousDebyeScattering a owl:Class ;
+    rdfs:label "Amorphous Debye scattering"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "Scattering of an amorphous holder: independent-atom self scattering plus one Debye pair term, <f^2>(Q) [1 + sin(QR)/(QR) exp(-U Q^2)]."@en .
+
+xrdsim:AmorphousFraction a owl:Class ;
+    rdfs:label "Amorphous Fraction"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass xrdsim:PowderSpecimen ;
+            owl:onProperty xrdsim:inSpecimen ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:IntensityModification ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesBackground ;
+            owl:someValuesFrom xrdsim:AmorphousHump ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] [ xsd:maxInclusive 1e+00 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "The volumetric proportion of non-crystalline (amorphous) material in the specimen. Produces a broad hump in the background and reduces the crystalline peak intensities relative to a fully crystalline reference."@en .
+
+xrdsim:AngularResolution a owl:Class ;
+    rdfs:label "Angular Resolution"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The minimum angular separation at which two peaks can be individually resolved. Approximately equal to the FWHM of the peaks. Improves (decreases) with synchrotron radiation, higher-resolution optics, or narrower slits."@en .
+
+xrdsim:AnisotropicADP a owl:Class ;
+    rdfs:label "Anisotropic ADP (U_ij)"@en ;
+    rdfs:subClassOf xrdsim:AtomicDisplacementParameter .
+
+xrdsim:BeamAxisDisplacementShift a owl:Class ;
+    rdfs:label "Beam-Axis Displacement Shift (Debye-Scherrer)"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:Sin2ThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByInstrument ;
+            owl:someValuesFrom xrdsim:SampleDisplacement ],
+        xrdsim:PeakShift ;
+    skos:definition "Peak shift in transmission (Debye-Scherrer) geometry from the specimen sitting off the calibrant position along and across the beam (xrdsim:DebyeScherrerDisplacementRelation)."@en .
+
+xrdsim:BodyCenteredCubic a owl:Class ;
+    rdfs:label "Body Centered Cubic (BCC)"@en ;
+    rdfs:seeAlso mds:BodyCenteredCubic ;
+    rdfs:subClassOf xrdsim:CrystalStructure ;
+    skos:altLabel "cI"@en .
+
+xrdsim:CalibrationRelation a owl:Class ;
+    rdfs:label "Calibration Relation"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "Calibrated value times (1 + relative calibration error)."@en .
+
+xrdsim:ChemicalExpansionRelation a owl:Class ;
+    rdfs:label "Chemical Expansion Relation"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "a = a_0 (1 + alpha_C delta): lattice strain proportional to defect concentration."@en .
+
+xrdsim:ChemicalFormula a owl:Class ;
+    rdfs:label "Chemical Formula"@en ;
+    rdfs:seeAlso mds:ChemicalFormula ;
+    rdfs:subClassOf cco:ont00000686 ;
+    skos:definition "Chemical composition of a phase or specimen."@en .
+
+xrdsim:ConstantShiftDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "Constant 2-Theta Shift (All Peaks)"@en ;
+    skos:definition "When all peaks shift by the same ABSOLUTE 2-theta amount (not proportional to tan(theta)), the cause is zero-point calibration error. Verify by checking peak positions of a known standard."@en ;
+    xrdsim:indicatesCause xrdsim:ZeroPointError .
+
+xrdsim:Corundum a owl:Class ;
+    rdfs:label "Corundum Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:CosThetaShiftDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "cos(theta)-Dependent Shift"@en ;
+    skos:definition "When the residual shift follows cos(theta), the cause is specimen displacement from the diffractometer axis. Diagnostic: plot residual (observed - calculated) peak position vs cos(theta); a linear fit with zero intercept indicates displacement s = -slope * R / 2."@en ;
+    xrdsim:indicatesCause xrdsim:SampleDisplacement .
+
+xrdsim:DebyeModel a owl:Class ;
+    rdfs:label "Debye Model for U_iso"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "B = 6 h^2 T / (m k theta_D^2) [phi(x) + x/4], x = theta_D / T, U = B / 8 pi^2, plus a static term."@en .
+
+xrdsim:DebyeScherrerDisplacementRelation a owl:Class ;
+    rdfs:label "Sample Displacement Relation (Debye-Scherrer)"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "delta(2 theta) = -(0.09 / (pi R)) (DisplaceX cos 2theta + DisplaceY sin 2theta), displacements in um, R in mm, cos/sin at 2theta = 2 asind(lambda / 2d) + Zero (GSASIIstrMath.GetReflPos, Debye-Scherrer). DisplaceY (along the beam) is a near-uniform 2-theta scale, degenerate with the lattice parameters."@en .
+
+xrdsim:DiamondCubic a owl:Class ;
+    rdfs:label "Diamond Cubic"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure ;
+    skos:altLabel "cF8"@en .
+
+xrdsim:DiffractionLineProfileAnalysis a owl:Class ;
+    rdfs:label "Diffraction Line Profile Analysis (DLPA)"@en ;
+    rdfs:seeAlso mds:DiffractionLineProfileAnalysis ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001921 ;
+            owl:someValuesFrom xrdsim:PowderDiffractionPattern ],
+        cco:ont00000345 ;
+    skos:definition "Quantitative analysis extracting microstructural information (dislocation density, domain size, fault probabilities) from peak shapes and widths."@en .
+
+xrdsim:DislocationDensity a owl:Class ;
+    rdfs:label "Dislocation Density"@en ;
+    rdfs:seeAlso mds:DislocationDensity ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causesMicrostrain ;
+            owl:someValuesFrom xrdsim:Microstrain ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "Total length of dislocation lines per unit volume (m^-2). Dislocations are the primary source of microstrain broadening."@en .
+
+xrdsim:EinsteinTDSModel a owl:Class ;
+    rdfs:label "Einstein (uncorrelated) thermal diffuse scattering"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "First-order TDS per cell sum_j n_j |f_j|^2 (1 - exp(-16 pi^2 U_j s^2)): exactly the intensity the Debye-Waller factor removes from the Bragg peaks, spread smoothly in 2-theta (phonon correlations neglected)."@en .
+
+xrdsim:ExposureFactor a owl:Class ;
+    rdfs:label "Exposure Factor"@en ;
+    rdfs:subClassOf xrdsim:IntensityFactorContribution ;
+    skos:definition "Counts (x degrees) per unit of GSAS-II integrated intensity: incident flux x time x amount of specimen. Converts a reflection's structure- and geometry-determined intensity into the integrated counts recorded."@en .
+
+xrdsim:ExtinctionFactor a owl:Class ;
+    rdfs:label "Extinction Factor E(theta)"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Correction for primary and secondary extinction, which reduce the intensity of strong reflections. In powder diffraction with small crystallites, extinction is typically negligible (E ~ 1). Becomes significant for large, perfect crystallites."@en .
+
+xrdsim:FaceCenteredCubic a owl:Class ;
+    rdfs:label "Face Centered Cubic (FCC)"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure ;
+    skos:altLabel "cF"@en .
+
+xrdsim:FingerCoxJephcoatModel a owl:Class ;
+    rdfs:label "Finger-Cox-Jephcoat Axial Divergence Model"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "Asymmetric peak shape from axial divergence, parameter (S+H)/L, floored at 0.002 in GSAS-II profile calculation."@en .
+
+xrdsim:FlatBackgroundShape a owl:Class ;
+    rdfs:label "Flat Background Shape"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw .
+
+xrdsim:FluorescenceExcitationRule a owl:Class ;
+    rdfs:label "Fluorescence Excitation Rule"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "A characteristic line of an element of the specimen contributes fluorescence background when (i) the incident beam ionizes its vacancy shell (photon energy above that shell's absorption edge), (ii) its photons cross the air between specimen and detector (transmission >= 1 %, photoabsorption from GSAS-II's Cromer-Liberman cross sections) and (iii) its energy is at or above the detector's lower threshold. Line energies are binding-energy differences of the two shells. The incident beam is taken as monochromatic (its set wavelength): excitation by a laboratory tube's Bremsstrahlung continuum or K-beta line is not modelled. The level is not computed from fluorescence yields: it is a free amplitude, present only when some line is counted."@en .
+
+xrdsim:Fluorite a owl:Class ;
+    rdfs:label "Fluorite Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:GSASIICWInstrumentProfile a owl:Class ;
+    rdfs:label "GSAS-II CW Instrument Profile"@en ;
+    rdfs:subClassOf xrdsim:CagliotiRelation ;
+    skos:definition "GSAS-II constant-wavelength instrument widths: Gaussian VARIANCE sig = U tan^2 + V tan + W (centideg^2); Lorentzian FWHM gam = X / cos theta + Y tan theta (centideg)."@en .
+
+xrdsim:GSASIIIsotropicMicrostrainModel a owl:Class ;
+    rdfs:label "GSAS-II Isotropic Microstrain Model"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "GSASIIstrMath.GetSampleSigGam, isotropic microstrain: FWHM [centideg] = 0.018 mustrain tan(theta) / pi, i.e. delta(2 theta) = eps tan(theta) with eps = mustrain * 1e-6; split by LGmix."@en .
+
+xrdsim:GSASIIIsotropicSizeModel a owl:Class ;
+    rdfs:label "GSAS-II Isotropic Crystallite-Size Model"@en ;
+    rdfs:subClassOf xrdsim:ScherrerEquation ;
+    skos:definition "GSASIIstrMath.GetSampleSigGam, isotropic size: FWHM [centideg] = 1.8 lambda / (pi D[um] cos theta), i.e. Scherrer with K = 1; split into Gaussian / Lorentzian parts by LGmix. In q: FWHM = 2 pi / D."@en .
+
+xrdsim:GSASIIUniaxialMicrostrainModel a owl:Class ;
+    rdfs:label "GSAS-II Uniaxial Microstrain Model"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw .
+
+xrdsim:GSASIIUniaxialSizeModel a owl:Class ;
+    rdfs:label "GSAS-II Uniaxial Crystallite-Size Model"@en ;
+    rdfs:subClassOf xrdsim:ScherrerEquation .
+
+xrdsim:GaussianProfile a owl:Class ;
+    rdfs:label "Gaussian Profile"@en ;
+    rdfs:subClassOf xrdsim:PeakProfileFunction ;
+    skos:definition "Peak shape arising primarily from microstrain broadening and instrumental contributions. I(2theta) ~ exp(-ln(2) * ((2theta - 2theta_0) / (FWHM/2))^2)."@en ;
+    xrdsim:hasBroadeningCombinationRule xrdsim:GaussianQuadratureRule .
+
+xrdsim:GaussianVarianceSumRule a xrdsim:BroadeningCombinationRule ;
+    rdfs:label "Gaussian Variance Sum"@en ;
+    skos:closeMatch xrdsim:GaussianQuadratureRule ;
+    skos:definition "Gaussian variance = sum of the variance contributions (equivalently FWHM_G^2 = sum FWHM_G,i^2), floored at 0.001 centideg^2 as in GSAS-II."@en .
+
+xrdsim:HKLAsymmetryDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "hkl-Dependent Peak Asymmetry"@en ;
+    skos:definition "Asymmetry that varies by reflection index (some peaks asymmetric, others symmetric at similar 2-theta): characteristic of stacking faults. In FCC: reflections with h-k = 3n are unaffected by stacking faults; those with h-k != 3n show asymmetry and broadening. In HCP: faulting affects reflections with h-k != 3n or l != 0."@en ;
+    xrdsim:indicatesCause xrdsim:StackingFaults .
+
+xrdsim:HKLDependentShiftDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "hkl-Dependent Peak Shifts"@en ;
+    skos:definition "When different reflections of the SAME phase show different fractional d-spacing shifts (delta_d/d varies with hkl), the cause is intergranular (Type II) residual stress arising from elastic anisotropy. Different crystallographic directions have different elastic stiffnesses, producing orientation-dependent lattice strain under the same macroscopic stress state."@en ;
+    xrdsim:indicatesCause xrdsim:IntergranularStress .
+
+xrdsim:HexagonalClosePacked a owl:Class ;
+    rdfs:label "Hexagonal Close Packed (HCP)"@en ;
+    rdfs:seeAlso mds:HexagonalClosePacked ;
+    rdfs:subClassOf xrdsim:CrystalStructure ;
+    skos:altLabel "hP"@en .
+
+xrdsim:HighEtaDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "High Pseudo-Voigt Eta (eta > 0.7)"@en ;
+    skos:definition "When the pseudo-Voigt mixing parameter eta is close to 1 (Lorentzian), the broadening is dominated by crystallite size effects. Implies small crystallites (< ~50 nm) and relatively low microstrain."@en ;
+    xrdsim:indicatesCause xrdsim:CrystalliteSize .
+
+xrdsim:HydrostaticStrainRelation a owl:Class ;
+    rdfs:label "Hydrostatic Strain Relation"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "a = a_0 (1 + epsilon) for every cell length."@en .
+
+xrdsim:IncoherentScatteringFunction a owl:Class ;
+    rdfs:label "Incoherent scattering function"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "Compton intensity per atom S(s) = Z [1 - (f0(s)/Z)^2] (independent-electron approximation) times the Breit-Dirac recoil factor (lambda/lambda')^2, on the absolute scale of the Bragg peaks."@en .
+
+xrdsim:IntegralBreadth a owl:Class ;
+    rdfs:label "Integral Breadth (beta)"@en ;
+    rdfs:subClassOf xrdsim:PeakBreadth ;
+    skos:definition "The ratio of integrated intensity to maximum intensity of a peak, equivalent to the width of a rectangle of the same height and area."@en .
+
+xrdsim:IntensityFormula a owl:Class ;
+    rdfs:label "Powder Diffraction Intensity Formula"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "The theoretical peak intensity for a powder diffraction reflection: I_hkl = S * |F_hkl|^2 * m_hkl * LP(theta) * A(theta) * T(hkl) * P_hkl * E(theta), where S = scale factor, F = structure factor, m = multiplicity, LP = Lorentz-polarization factor, A = absorption factor, T = Debye-Waller factor, P = preferred orientation correction, E = extinction correction."@en .
+
+xrdsim:IntensityRatioDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "Systematic Intensity Ratio Deviation"@en ;
+    skos:definition "When observed/expected intensity ratios deviate systematically by hkl (some enhanced, others suppressed), the cause is preferred orientation. Diagnostic: the pattern of enhanced/suppressed reflections is correlated with the angle between each (hkl) plane normal and the preferred orientation axis."@en ;
+    xrdsim:indicatesCause xrdsim:PreferredOrientation .
+
+xrdsim:InterventionAssignment a owl:Class ;
+    rdfs:label "Intervention Assignment"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "The value was set by a do-operation, not computed from its causes."@en .
+
+xrdsim:IsotropicADP a owl:Class ;
+    rdfs:label "Isotropic ADP (B_iso)"@en ;
+    rdfs:subClassOf xrdsim:AtomicDisplacementParameter .
+
+xrdsim:KAlpha1 a owl:Class ;
+    rdfs:label "K-alpha-1 Wavelength"@en ;
+    rdfs:subClassOf xrdsim:Wavelength .
+
+xrdsim:KAlpha2 a owl:Class ;
+    rdfs:label "K-alpha-2 Wavelength"@en ;
+    rdfs:subClassOf xrdsim:Wavelength .
+
+xrdsim:KAlpha2Ratio a owl:Class ;
+    rdfs:label "K-alpha-2 / K-alpha-1 Intensity Ratio"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The intensity ratio of K-alpha-2 to K-alpha-1, nominally 0.5 for most targets."@en .
+
+xrdsim:KAlpha2Stripping a owl:Class ;
+    rdfs:label "K-alpha-2 Stripping"@en ;
+    rdfs:subClassOf cco:ont00000366 ;
+    skos:definition "A data processing step that removes the K-alpha-2 contribution from each peak, leaving a pattern consisting only of K-alpha-1 reflections. Must be performed before Williamson-Hall or other line profile analysis to avoid systematic errors."@en .
+
+xrdsim:KBeta a owl:Class ;
+    rdfs:label "K-beta Wavelength"@en ;
+    rdfs:subClassOf xrdsim:Wavelength .
+
+xrdsim:LatticeParameterA a owl:Class ;
+    rdfs:label "Lattice Parameter a"@en ;
+    rdfs:subClassOf xrdsim:LatticeParameter .
+
+xrdsim:LatticeParameterAlpha a owl:Class ;
+    rdfs:label "Lattice Angle alpha"@en ;
+    rdfs:subClassOf xrdsim:LatticeParameter ;
+    skos:definition "The interaxial angle between b and c axes."@en .
+
+xrdsim:LatticeParameterB a owl:Class ;
+    rdfs:label "Lattice Parameter b"@en ;
+    rdfs:subClassOf xrdsim:LatticeParameter .
+
+xrdsim:LatticeParameterBeta a owl:Class ;
+    rdfs:label "Lattice Angle beta"@en ;
+    rdfs:subClassOf xrdsim:LatticeParameter ;
+    skos:definition "The interaxial angle between a and c axes."@en .
+
+xrdsim:LatticeParameterC a owl:Class ;
+    rdfs:label "Lattice Parameter c"@en ;
+    rdfs:subClassOf xrdsim:LatticeParameter .
+
+xrdsim:LatticeParameterGamma a owl:Class ;
+    rdfs:label "Lattice Angle gamma"@en ;
+    rdfs:subClassOf xrdsim:LatticeParameter ;
+    skos:definition "The interaxial angle between a and b axes."@en .
+
+xrdsim:LeverRule a owl:Class ;
+    rdfs:label "Lever Rule (solute partitioning)"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw .
+
+xrdsim:LinearWilliamsonHall a xrdsim:DiagnosticPattern ;
+    rdfs:label "Linear Williamson-Hall Plot"@en ;
+    skos:definition "When beta*cos(theta) vs 4*sin(theta) yields a straight line, the broadening is isotropic. Intercept = K*lambda/D gives crystallite size. Slope = epsilon gives microstrain. Diagnostic for: isotropic size + strain broadening."@en ;
+    xrdsim:governedBy xrdsim:WilliamsonHallRelation ;
+    xrdsim:indicatesCause xrdsim:CrystalliteSize,
+        xrdsim:Microstrain .
+
+xrdsim:LorentzPolarizationFactor a owl:Class ;
+    rdfs:label "Lorentz-Polarization Factor"@en ;
+    rdfs:comment "LP = (1 + cos^2(2theta)) / (sin^2(theta) * cos(theta)) for unpolarized radiation. With a monochromator at angle 2theta_m: LP = (1 + cos^2(2theta_m)*cos^2(2theta)) / (sin^2(theta)*cos(theta)). The Lorentz factor accounts for the angular velocity of the reciprocal lattice point through the Ewald sphere; the polarization factor accounts for partial polarization of the diffracted beam."@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "A geometric and polarization correction factor for powder diffraction intensity: LP = (1 + cos^2(2*theta)) / (sin^2(theta)*cos(theta)) for unpolarised radiation."@en .
+
+xrdsim:LorentzianFWHMSumRule a xrdsim:BroadeningCombinationRule ;
+    rdfs:label "Lorentzian FWHM Sum"@en ;
+    skos:closeMatch xrdsim:LorentzianLinearRule ;
+    skos:definition "Lorentzian FWHM = sum of the Lorentzian contributions, floored at 0.001 centideg as in GSAS-II."@en .
+
+xrdsim:LorentzianProfile a owl:Class ;
+    rdfs:label "Lorentzian (Cauchy) Profile"@en ;
+    rdfs:subClassOf xrdsim:PeakProfileFunction ;
+    skos:definition "Peak shape arising primarily from crystallite-size broadening. I(2theta) ~ 1 / (1 + ((2theta - 2theta_0) / (FWHM/2))^2)."@en ;
+    xrdsim:hasBroadeningCombinationRule xrdsim:LorentzianLinearRule .
+
+xrdsim:LowAngleAsymmetryDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "Low-Angle Peak Asymmetry"@en ;
+    skos:definition "Asymmetric tail toward lower 2-theta on peaks at 2-theta < ~30 deg (and > ~150 deg), decreasing at intermediate angles: characteristic of axial divergence. Confirm by narrowing Soller slits — if asymmetry decreases, it is instrumental. If it persists with narrow slits, consider specimen transparency."@en ;
+    xrdsim:indicatesCause xrdsim:AxialDivergence .
+
+xrdsim:LowEtaDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "Low Pseudo-Voigt Eta (eta < 0.3)"@en ;
+    skos:definition "When eta is close to 0 (Gaussian), the broadening is dominated by microstrain or instrumental contributions. If instrumental broadening is accounted for, this implies high microstrain (high dislocation density)."@en ;
+    xrdsim:indicatesCause xrdsim:Microstrain .
+
+xrdsim:MarchDollaseTexture a owl:Class ;
+    rdfs:label "March-Dollase Texture"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:marchDollaseR ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minExclusive 0e+00 ] ) ] ],
+        xrdsim:PreferredOrientation ;
+    skos:definition "Preferred orientation described by one March-Dollase ratio r along one crystallographic axis (GSASIIstrMath.GetPrefOri)."@en .
+
+xrdsim:MassAbsorptionCoefficient a owl:Class ;
+    rdfs:label "Mass Absorption Coefficient (mu/rho)"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The element- and wavelength-specific mass absorption coefficient (cm^2/g). For a compound: mu/rho = sum_i(w_i * (mu/rho)_i), where w_i is the weight fraction of element i. The linear absorption coefficient is mu = (mu/rho) * rho."@en .
+
+xrdsim:MicroAbsorption a owl:Class ;
+    rdfs:label "Micro-Absorption (Brindley Correction)"@en ;
+    rdfs:subClassOf xrdsim:AbsorptionFactor ;
+    skos:definition "In multi-phase specimens, the different phases may have significantly different linear absorption coefficients, causing the high-mu phases to diffract less efficiently. The Brindley correction accounts for this effect: tau_i = (1/V) * integral(exp(-(mu_i - mu_bar)*t) dt), where mu_i is the phase absorption and mu_bar is the specimen average. Critical for accurate quantitative phase analysis."@en .
+
+xrdsim:Monochromator a owl:Class ;
+    rdfs:label "Monochromator"@en ;
+    rdfs:seeAlso mds:Monochromator ;
+    rdfs:subClassOf obo:BFO_0000040 ;
+    skos:definition "An optical element (crystal or multilayer mirror) selecting a narrow wavelength band from the X-ray source. Determines whether K-alpha-2 and K-beta are present in the diffracted beam."@en .
+
+xrdsim:Multiplicity a owl:Class ;
+    rdfs:label "Multiplicity"@en ;
+    rdfs:comment "m_hkl = number of symmetry-equivalent planes contributing to this powder reflection. Determined by the point group of the crystal: e.g., {100} in cubic = 6, {110} in cubic = 12, {111} in cubic = 8, {hkl} general in cubic = 48. Lower-symmetry crystal systems have lower maximum multiplicities. Special reflections (with indices on symmetry elements) have reduced multiplicity."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:integer ;
+                    owl:withRestrictions ( [ xsd:minInclusive 1 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "The number of symmetry-equivalent planes contributing to a powder diffraction peak. Higher symmetry crystal systems have higher multiplicity for general reflections."@en .
+
+xrdsim:PeakAsymmetry a owl:Class ;
+    rdfs:label "Peak Asymmetry"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "A quality describing the degree to which a diffraction peak deviates from a symmetric profile. Quantified as the ratio of the left half-width to the right half-width."@en .
+
+xrdsim:PeakOverlap a owl:Class ;
+    rdfs:label "Peak Overlap"@en ;
+    rdfs:comment "Practical consequences: (1) Peak fitting must use constrained multi-peak models. (2) Systematic errors arise if overlap is not accounted for. (3) Rietveld (whole-pattern) refinement handles overlap naturally because it fits the full pattern, not individual peaks. (4) The Pawley or Le Bail method extracts integrated intensities from overlapped regions without a structural model."@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "A condition where two or more diffraction peaks are separated by less than their combined widths, making individual peak parameters difficult to extract. Overlap increases with: (1) lower crystal symmetry (more unique reflections), (2) larger unit cells (denser peak spacing), (3) larger peak widths (broadening), (4) multiple phases."@en .
+
+xrdsim:PearsonVIIProfile a owl:Class ;
+    rdfs:label "Pearson VII Profile"@en ;
+    rdfs:subClassOf xrdsim:PeakProfileFunction ;
+    skos:definition "A flexible profile function parameterised by an exponent m that interpolates between Lorentzian (m=1) and Gaussian (m -> infinity)."@en .
+
+xrdsim:PenetrationDepth a owl:Class ;
+    rdfs:label "X-Ray Penetration Depth"@en ;
+    rdfs:comment "In Bragg-Brentano geometry, the effective information depth varies with 2theta. If the specimen is not infinitely thick (t < 5*t_p), the intensity correction deviates from the standard A = 1/(2*mu) and must account for the finite thickness."@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The depth at which the X-ray beam intensity falls to 1/e of its surface value: t_p = sin(theta) / (2*mu). At low angles, the beam samples a thin surface layer; at high angles, a thicker volume. This is critical for thin film and surface analysis."@en .
+
+xrdsim:Perovskite a owl:Class ;
+    rdfs:label "Perovskite Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:ProductRule a xrdsim:CombinationRule ;
+    rdfs:label "Product Rule"@en ;
+    skos:definition "Integrated intensity = product of intensityFactor over the intensity's contributions."@en .
+
+xrdsim:RietveldRefinement a owl:Class ;
+    rdfs:label "Rietveld Refinement"@en ;
+    rdfs:seeAlso mds:RietveldRefinement ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001921 ;
+            owl:someValuesFrom xrdsim:PowderDiffractionPattern ],
+        cco:ont00000345 ;
+    skos:definition "Least-squares fitting of calculated to observed diffraction patterns to extract structural and microstructural parameters."@en .
+
+xrdsim:RockSalt a owl:Class ;
+    rdfs:label "Rock Salt (NaCl) Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:Rutile a owl:Class ;
+    rdfs:label "Rutile Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:SG_14 a xrdsim:SpaceGroup ;
+    xrdsim:belongsToCrystalSystem xrdsim:Monoclinic ;
+    xrdsim:hasBravaisLattice xrdsim:BL_mP ;
+    xrdsim:hasExtinctionRule xrdsim:ER_P21c_0k0,
+        xrdsim:ER_P21c_h0l ;
+    xrdsim:spaceGroupNumber 14 ;
+    xrdsim:spaceGroupSymbol "P2_1/c" .
+
+xrdsim:SG_194 a xrdsim:SpaceGroup ;
+    xrdsim:belongsToCrystalSystem xrdsim:Hexagonal ;
+    xrdsim:hasBravaisLattice xrdsim:BL_hP ;
+    xrdsim:hasExtinctionRule xrdsim:ER_P63mmc_00l,
+        xrdsim:ER_P63mmc_hhl ;
+    xrdsim:spaceGroupNumber 194 ;
+    xrdsim:spaceGroupSymbol "P6_3/mmc" .
+
+xrdsim:SG_225 a xrdsim:SpaceGroup ;
+    xrdsim:belongsToCrystalSystem xrdsim:Cubic ;
+    xrdsim:hasBravaisLattice xrdsim:BL_cF ;
+    xrdsim:hasExtinctionRule xrdsim:ER_F_centering ;
+    xrdsim:spaceGroupNumber 225 ;
+    xrdsim:spaceGroupSymbol "Fm-3m" .
+
+xrdsim:SG_229 a xrdsim:SpaceGroup ;
+    xrdsim:belongsToCrystalSystem xrdsim:Cubic ;
+    xrdsim:hasBravaisLattice xrdsim:BL_cI ;
+    xrdsim:hasExtinctionRule xrdsim:ER_I_centering ;
+    xrdsim:spaceGroupNumber 229 ;
+    xrdsim:spaceGroupSymbol "Im-3m" .
+
+xrdsim:SampleDisplacementRelation a owl:Class ;
+    rdfs:label "Sample Displacement Relation (Bragg-Brentano)"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "delta(2 theta) = -(0.09 / (pi R)) 4 Shift cos(theta), Shift in um, R in mm (GSASIIstrMath.GetReflPos)."@en .
+
+xrdsim:ScaleFactor a owl:Class ;
+    rdfs:label "Scale Factor"@en ;
+    rdfs:comment "The scale factor is proportional to the product of incident beam intensity and counting time. It controls the absolute intensity of the calculated pattern and thus the signal-to-noise ratio: SNR at each point scales as sqrt(S * I_calc). In simulation, the scale factor directly determines the magnitude of Poisson counting noise: lower scale produces noisier patterns."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:setsNoiseLevelOf ;
+            owl:someValuesFrom xrdsim:CountingNoise ],
+        obo:BFO_0000019 ;
+    skos:definition "A multiplicative constant relating the calculated pattern intensity to the observed intensity, proportional to the volume of the diffracting phase and the incident beam intensity."@en .
+
+xrdsim:ScatteredWilliamsonHall a xrdsim:DiagnosticPattern ;
+    rdfs:label "Scattered (Non-Linear) Williamson-Hall Plot"@en ;
+    skos:definition "When beta*cos(theta) vs 4*sin(theta) shows systematic scatter correlated with hkl, the broadening is anisotropic. Probable causes: (1) elastic anisotropy + dislocations (use modified W-H with contrast factor C_hkl), (2) stacking/twin faults (hkl-dependent), (3) anisotropic crystallite shape. NOT caused by instrument or isotropic size/strain."@en ;
+    xrdsim:indicatesCause xrdsim:AnisotropicStrain,
+        xrdsim:StackingFaults .
+
+xrdsim:SimpleCubic a owl:Class ;
+    rdfs:label "Simple Cubic (SC)"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure ;
+    skos:altLabel "cP"@en .
+
+xrdsim:SinglePeakFitting a owl:Class ;
+    rdfs:label "Single Peak Fitting"@en ;
+    rdfs:seeAlso mds:SinglePeakFitting ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001921 ;
+            owl:someValuesFrom xrdsim:PowderDiffractionPattern ],
+        cco:ont00000345 ;
+    skos:definition "Fitting individual diffraction peaks to determine position, intensity, FWHM, and shape parameters."@en .
+
+xrdsim:SpecimenTransparencyRelation a owl:Class ;
+    rdfs:label "Specimen Transparency Relation (Bragg-Brentano)"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "delta(2 theta) = -(0.09 / (pi R)) 100 Transparency sin(2 theta) (GSASIIstrMath.GetReflPos)."@en .
+
+xrdsim:SphericalHarmonicsTextureModel a owl:Class ;
+    rdfs:label "Spherical-Harmonics Preferred-Orientation Model"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "Texture factor of a reflection = pole density of its plane normal at the sample direction of the scattering vector: 1 + sum_(L,N) C(L,N) Lnorm(L) Kcl(L,N; phi, beta) Ksl(L,0; psi), Lnorm = 4 pi/(2L+1), cylindrical sample symmetry, psi from the diffraction geometry (theta for Debye-Scherrer at azimuth 0) (GSASIIstrMath.SHPOcal)."@en .
+
+xrdsim:Spinel a owl:Class ;
+    rdfs:label "Spinel Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:SplitPseudoVoigtProfile a owl:Class ;
+    rdfs:label "Split Pseudo-Voigt Profile"@en ;
+    rdfs:subClassOf xrdsim:PeakProfileFunction ;
+    skos:definition "A pseudo-Voigt profile where the left and right halves have independent FWHM and mixing parameters, used to model asymmetric peaks."@en .
+
+xrdsim:StephensMicrostrainModel a owl:Class ;
+    rdfs:label "Stephens Generalised Microstrain Model"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "FWHM [centideg] = 0.018 d^2 tan(theta) sqrt(sum_i S_i H_i(hkl)) / pi (GSASIIstrMath.GetSampleSigGam, generalized)."@en .
+
+xrdsim:StoichiometryRelation a owl:Class ;
+    rdfs:label "Stoichiometry Relation"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "Site occupancy from composition, e.g. occ(O) = 1 - delta/2 in MO(2-delta)."@en .
+
+xrdsim:StructureFactor a owl:Class ;
+    rdfs:label "Structure Factor"@en ;
+    rdfs:comment "F(hkl) = sum_j [ f_j(s) * O_j * T_j(s) * exp(2*pi*i*(h*x_j + k*y_j + l*z_j)) ], where: f_j = atomic scattering factor (element- and angle-dependent), O_j = site occupancy, T_j = Debye-Waller factor exp(-B_j*s^2) with s = sin(theta)/lambda, (x_j,y_j,z_j) = fractional coordinates. The structure factor encodes the chemical identity, positions, occupancies, and thermal motion of all atoms in the unit cell."@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The complex scattering amplitude F(hkl) for a given reflection, computed from the atomic form factors, positions, occupancies, and displacement parameters. |F|^2 is proportional to peak intensity."@en .
+
+xrdsim:StructureFactorRelation a owl:Class ;
+    rdfs:label "Structure Factor Relation"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "F(hkl) = sum_j f_j O_j T_j exp(2 pi i h.x_j); the occupancy factor of a reflection is |F(O)|^2 / |F(O=1)|^2 at fixed displacement."@en .
+
+xrdsim:SystematicAbsence a owl:Class ;
+    rdfs:label "Systematic Absence"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:determinedBy ;
+            owl:someValuesFrom xrdsim:ExtinctionRule ],
+        xrdsim:MissingPeak ;
+    skos:definition "A reflection forbidden by the space-group symmetry (glide planes, screw axes, centering). The structure factor is identically zero for these hkl."@en .
+
+xrdsim:U a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II U (centideg^2)"@en .
+
+xrdsim:UnattributedLatticeShift a owl:Class ;
+    rdfs:label "Unattributed Lattice Shift"@en ;
+    rdfs:subClassOf xrdsim:PeakShift .
+
+xrdsim:UnattributedPositionResidual a owl:Class ;
+    rdfs:label "Unattributed Position Residual"@en ;
+    rdfs:subClassOf xrdsim:PeakShift .
+
+xrdsim:UniformShiftDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "Uniform Peak Shift (All Peaks)"@en ;
+    skos:definition "When ALL peaks of a phase shift by the same delta(d)/d (same fractional d-spacing change, mapping to tan(theta) in 2theta), the cause is a uniform d-spacing change: (1) macroscopic residual stress, (2) compositional variation (Vegard's law), or (3) thermal expansion relative to reference temperature. Distinguish by: stress sign from direction; composition from known Vegard coefficient; thermal from known CTE and temperature difference."@en ;
+    xrdsim:indicatesCause xrdsim:MacroStress,
+        xrdsim:SolidSolutionContent .
+
+xrdsim:UnindexedPeakDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "Unindexed Peak"@en ;
+    skos:definition "A peak that cannot be indexed with any known phase in the specimen: (1) secondary/impurity phase — check against ICDD PDF database, (2) K-beta contamination — peaks at lower 2-theta than expected, removable by beta filter or monochromator, (3) detector artifact or specimen holder diffraction."@en ;
+    xrdsim:indicatesCause xrdsim:CrystallinePhase .
+
+xrdsim:V a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II V (centideg^2)"@en .
+
+xrdsim:VoigtProfile a owl:Class ;
+    rdfs:label "Voigt Profile"@en ;
+    rdfs:subClassOf xrdsim:PeakProfileFunction ;
+    skos:definition "The convolution of a Gaussian and Lorentzian profile. Physically more rigorous than pseudo-Voigt but computationally more expensive."@en ;
+    xrdsim:hasBroadeningCombinationRule xrdsim:VoigtConvolutionRule .
+
+xrdsim:W a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II W (centideg^2)"@en .
+
+xrdsim:WavelengthShift a owl:Class ;
+    rdfs:label "Wavelength Shift"@en ;
+    rdfs:subClassOf xrdsim:PeakShift ;
+    skos:definition "The part of a reflection's 2-theta position due to the incident wavelength differing from its nominal (calibrated) value, through Bragg's law. It moves 2-theta, not Q."@en .
+
+xrdsim:WeightedProfileRFactor a owl:Class ;
+    rdfs:label "Weighted Profile R-Factor (Rwp)"@en ;
+    rdfs:seeAlso mds:WeightedProfileRFactor ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Goodness-of-fit metric for Rietveld or whole-pattern refinement."@en .
+
+xrdsim:WilsonPlotDiagnostic a xrdsim:DiagnosticPattern ;
+    rdfs:label "Wilson Plot"@en ;
+    skos:definition "Plot of ln(<I_obs> / <I_calc>) vs sin^2(theta)/lambda^2. A linear negative slope yields the overall isotropic Debye-Waller B-factor: slope = -2B. If the plot is non-linear, it suggests anisotropic atomic displacement or systematic errors."@en ;
+    xrdsim:governedBy xrdsim:DebyeWallerRelation ;
+    xrdsim:indicatesCause xrdsim:AtomicDisplacementParameter .
+
+xrdsim:Wurtzite a owl:Class ;
+    rdfs:label "Wurtzite Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:X a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II X (centideg)"@en .
+
+xrdsim:Y a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II Y (centideg)"@en .
+
+xrdsim:Z a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II Z (centideg)"@en .
+
+xrdsim:ZeroOffsetRelation a owl:Class ;
+    rdfs:label "Zero Offset Relation"@en ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "Observed 2-theta = 2-theta + Zero (GSASIIstrMath.GetReflPos)."@en .
+
+xrdsim:ZincBlende a owl:Class ;
+    rdfs:label "Zinc Blende (Sphalerite) Structure"@en ;
+    rdfs:subClassOf xrdsim:CrystalStructure .
+
+xrdsim:aboveDetectionThreshold a owl:DatatypeProperty ;
+    rdfs:label "line energy at or above the detector's lower energy threshold"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:absoluteScale a owl:DatatypeProperty ;
+    rdfs:label "absolute scale of a computed background source"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:airPathMM a owl:DatatypeProperty ;
+    rdfs:label "specimen-to-detector air path, mm"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:airTransmission a owl:DatatypeProperty ;
+    rdfs:label "fraction of the line's photons crossing the specimen-to-detector air path"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:alphaPhaseContent a owl:DatatypeProperty ;
+    rdfs:label "content in alpha (wt%)"@en .
+
+xrdsim:anchorPattern a owl:ObjectProperty ;
+    rdfs:label "anchor pattern"@en ;
+    rdfs:domain xrdsim:Intervention .
+
+xrdsim:anisotropyShrink a owl:DatatypeProperty ;
+    rdfs:label "fraction of the drawn strain anisotropy kept to stay positive definite"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:apparentFWHMDeg a owl:DatatypeProperty ;
+    rdfs:label "apparent FWHM of the summed profile (deg)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:apparentHeightCounts a owl:DatatypeProperty ;
+    rdfs:label "apparent height (counts at the maximum)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:apparentMaximumOffsetDeg a owl:DatatypeProperty ;
+    rdfs:label "shift of a reflection's apparent maximum from its Bragg position by axial divergence (deg)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:apparentPosition a owl:DatatypeProperty ;
+    rdfs:label "apparent position (2-theta of the maximum, deg)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:apparentStrain a owl:DatatypeProperty ;
+    rdfs:label "Stokes-Wilson apparent strain eta (FWHM(2theta) = eta tan theta)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:appliesToReflectionClass a owl:DatatypeProperty ;
+    rdfs:label "applies to reflection class"@en ;
+    rdfs:domain xrdsim:ExtinctionRule ;
+    rdfs:range xsd:string ;
+    skos:definition "Which class of reflections this rule applies to: 'hkl' (general), '0kl', 'h0l', 'hk0', 'h00', '0k0', '00l', 'hh0', etc."@en .
+
+xrdsim:arrays a owl:DatatypeProperty ;
+    rdfs:label "arrays in the file"@en .
+
+xrdsim:atomicSpecies a owl:DatatypeProperty ;
+    rdfs:label "atomic species"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xsd:string ;
+    skos:definition "Element symbol of the atom occupying this site (e.g. 'Fe', 'O')."@en .
+
+xrdsim:attributionMethod a owl:DatatypeProperty ;
+    rdfs:label "how an observable is split into contributions"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:bIso a owl:DatatypeProperty ;
+    rdfs:label "B_iso = 8 pi^2 U_iso (A^2)"@en ;
+    rdfs:domain xrdsim:AtomicDisplacementParameter .
+
+xrdsim:backgroundFraction a owl:DatatypeProperty ;
+    rdfs:label "background fraction"@en ;
+    rdfs:domain xrdsim:PolynomialBackground ;
+    rdfs:range xsd:double .
+
+xrdsim:between a owl:ObjectProperty ;
+    rdfs:label "between"@en ;
+    rdfs:domain xrdsim:ConfoundingRelation .
+
+xrdsim:broadeningContribution a owl:DatatypeProperty ;
+    rdfs:label "broadening contribution (deg 2-theta FWHM)"@en ;
+    rdfs:domain xrdsim:PeakBroadening ;
+    rdfs:range xsd:double ;
+    skos:definition "The FWHM contribution (in degrees 2-theta) attributable to this broadening source."@en .
+
+xrdsim:broadeningModelType a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II broadening model type"@en .
+
+xrdsim:bulkContent a owl:DatatypeProperty ;
+    rdfs:label "bulk alloy content (wt%)"@en .
+
+xrdsim:cagliotiU a owl:DatatypeProperty ;
+    rdfs:label "Caglioti U"@en ;
+    rdfs:domain xrdsim:InstrumentResponseFunction ;
+    rdfs:range xsd:double .
+
+xrdsim:cagliotiV a owl:DatatypeProperty ;
+    rdfs:label "Caglioti V"@en ;
+    rdfs:domain xrdsim:InstrumentResponseFunction ;
+    rdfs:range xsd:double .
+
+xrdsim:cagliotiW a owl:DatatypeProperty ;
+    rdfs:label "Caglioti W"@en ;
+    rdfs:domain xrdsim:InstrumentResponseFunction ;
+    rdfs:range xsd:double .
+
+xrdsim:cagliotiX a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II X"@en ;
+    rdfs:domain xrdsim:InstrumentResponseFunction .
+
+xrdsim:cagliotiY a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II Y"@en ;
+    rdfs:domain xrdsim:InstrumentResponseFunction .
+
+xrdsim:causalStatus a owl:DatatypeProperty ;
+    rdfs:label "causal status"@en .
+
+xrdsim:cellMass a owl:DatatypeProperty ;
+    rdfs:label "unit-cell mass (amu)"@en ;
+    rdfs:domain xrdsim:PhaseFraction ;
+    rdfs:range xsd:double .
+
+xrdsim:cellParameters a owl:AnnotationProperty ;
+    rdfs:label "cell (a, b, c, alpha, beta, gamma)"@en .
+
+xrdsim:clippedToPriorBounds a owl:DatatypeProperty ;
+    rdfs:label "clipped to prior bounds"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:combinationRule a owl:ObjectProperty ;
+    rdfs:label "combination rule"@en ;
+    rdfs:domain xrdsim:PeakObservable ;
+    rdfs:range xrdsim:CombinationRule .
+
+xrdsim:componentIntegratedCounts a owl:DatatypeProperty ;
+    rdfs:label "component integrated counts (counts x deg)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:componentPosition a owl:DatatypeProperty ;
+    rdfs:label "component (line) position, 2-theta deg"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:componentShare a owl:DatatypeProperty ;
+    rdfs:label "share of the observed peak's integrated counts"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:computedIdealIntensity a owl:DatatypeProperty ;
+    rdfs:label "computed ideal intensity"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:double ;
+    skos:definition "The calculated peak intensity from the ideal structure: I_calc = S * |F|^2 * m * LP * A * T_DW * P_texture. This is the reference against which observed deviations are measured."@en .
+
+xrdsim:configuration a owl:DatatypeProperty ;
+    rdfs:label "configuration (system x geometry)"@en .
+
+xrdsim:configurationSeed a owl:DatatypeProperty ;
+    rdfs:label "configuration-specific design seed"@en ;
+    rdfs:range xsd:integer .
+
+xrdsim:confoundedWith a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "confounded with"@en .
+
+xrdsim:contributedBy a owl:ObjectProperty ;
+    rdfs:label "contributed by"@en ;
+    rdfs:domain xrdsim:PeakBroadening ;
+    rdfs:subPropertyOf xrdsim:causedByFeature ;
+    skos:definition "Indicates that a specific microstructural feature contributes a partial broadening component. Multiple contributions are combined by convolution (Voigt) or quadrature (Gaussian) to yield the total observed broadening."@en .
+
+xrdsim:contributesTo a owl:ObjectProperty ;
+    rdfs:label "contributes to"@en ;
+    rdfs:domain xrdsim:MechanismContribution ;
+    rdfs:range xrdsim:PeakObservable ;
+    skos:definition "Links a mechanism contribution to the observable it changes. An observable with several incoming contributesTo edges is a collider."@en .
+
+xrdsim:correlation a owl:DatatypeProperty ;
+    rdfs:label "correlation coefficient"@en ;
+    rdfs:domain xrdsim:ConfoundingRelation ;
+    rdfs:range xsd:double .
+
+xrdsim:countScale a owl:DatatypeProperty ;
+    rdfs:label "counts per GSAS-II intensity unit"@en .
+
+xrdsim:countedByDetector a owl:DatatypeProperty ;
+    rdfs:label "ionized, air transmission >= 1 % and above the threshold"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:curveGaussianVarianceCentideg2 a owl:AnnotationProperty ;
+    rdfs:label "sampled Gaussian variances (centideg^2)"@en .
+
+xrdsim:curveLorentzianFWHMCentideg a owl:AnnotationProperty ;
+    rdfs:label "sampled Lorentzian FWHMs (centideg)"@en .
+
+xrdsim:dQdParameter a owl:DatatypeProperty ;
+    rdfs:label "dq/dp"@en ;
+    rdfs:domain xrdsim:PositionSensitivity .
+
+xrdsim:dSpacingValue a owl:DatatypeProperty ;
+    rdfs:label "d-spacing value (Angstrom)"@en ;
+    rdfs:domain xrdsim:InterplanarSpacing ;
+    rdfs:range xsd:double .
+
+xrdsim:debyeComponent a owl:DatatypeProperty ;
+    rdfs:label "Debye-model part of U_iso (A^2)"@en .
+
+xrdsim:debyeTemperatureK a owl:DatatypeProperty ;
+    rdfs:label "Debye temperature (K)"@en .
+
+xrdsim:definition a owl:AnnotationProperty ;
+    rdfs:label "physical definition of the value"@en .
+
+xrdsim:degenerateInPattern a owl:DatatypeProperty ;
+    rdfs:label "undetermined: the pattern's Fisher information is singular along a direction this cause takes part in"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:dependsOnFeature a owl:ObjectProperty ;
+    rdfs:label "depends on feature"@en ;
+    skos:definition "Quality-to-quality causal dependence in the data-generating process."@en .
+
+xrdsim:derivedFromIdeal a owl:ObjectProperty ;
+    rdfs:label "derived from ideal pattern"@en ;
+    rdfs:domain xrdsim:SimulatedPattern ;
+    rdfs:range xrdsim:IdealPattern ;
+    skos:definition "Links a simulated pattern to the ideal reference pattern from which it was constructed by applying microstructural and instrumental perturbations."@en .
+
+xrdsim:derivedFromKG a owl:DatatypeProperty ;
+    rdfs:label "derived from KG file"@en .
+
+xrdsim:designRow a owl:DatatypeProperty ;
+    rdfs:label "design row"@en .
+
+xrdsim:designSeed a owl:DatatypeProperty ;
+    rdfs:label "design seed"@en .
+
+xrdsim:detectionThresholdKeV a owl:DatatypeProperty ;
+    rdfs:label "detector energy threshold (keV)"@en .
+
+xrdsim:determinable a owl:DatatypeProperty ;
+    rdfs:label "determinable"@en ;
+    rdfs:domain xrdsim:NoiseInducedUncertainty ;
+    rdfs:range xsd:boolean ;
+    skos:definition "False when the reflection is too weak to detect (integrated counts below 3 sigma) or its position uncertainty exceeds its width; the standard uncertainty is then only a formal number."@en .
+
+xrdsim:displaceX a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II DisplaceX (um)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:displaceY a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II DisplaceY (um)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:doubletSplitting a owl:DatatypeProperty ;
+    rdfs:label "doublet splitting (deg 2-theta)"@en ;
+    rdfs:domain xrdsim:KAlphaDoublet ;
+    rdfs:range xsd:double ;
+    skos:definition "The angular separation between K-alpha-1 and K-alpha-2 peak components at this reflection."@en .
+
+xrdsim:drawsUntilValid a owl:DatatypeProperty ;
+    rdfs:label "draws until a valid curve"@en .
+
+xrdsim:edgeEnergyKeV a owl:DatatypeProperty ;
+    rdfs:label "absorption-edge (binding) energy of the vacancy shell, keV"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:emissionLine a owl:DatatypeProperty ;
+    rdfs:label "emission line (single, Kalpha1, Kalpha2)"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:emittingElement a owl:DatatypeProperty ;
+    rdfs:label "element whose atoms emit the line (symbol)"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:excited a owl:DatatypeProperty ;
+    rdfs:label "fluorescence excited"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:expectedIntensity a owl:DatatypeProperty ;
+    rdfs:label "expected intensity (a.u.)"@en ;
+    rdfs:range xsd:double ;
+    skos:definition "The intensity predicted for this reflection from the structure factor, multiplicity, Lorentz-polarization, and Debye-Waller corrections of the ideal structure."@en .
+
+xrdsim:expectedPosition a owl:DatatypeProperty ;
+    rdfs:label "expected position (deg 2-theta)"@en ;
+    rdfs:range xsd:double ;
+    skos:definition "The 2-theta position predicted for this reflection by Bragg's law applied to the reference (unstrained, ideal) lattice."@en .
+
+xrdsim:expectedPositionQ a owl:DatatypeProperty ;
+    rdfs:label "expected position q (A^-1)"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:extinctionCondition a owl:DatatypeProperty ;
+    rdfs:label "extinction condition"@en ;
+    rdfs:domain xrdsim:ExtinctionRule ;
+    rdfs:range xsd:string ;
+    skos:definition "Machine-readable condition string for the extinction rule. Format: 'hkl: h+k+l=2n' means reflection hkl is present only when h+k+l is even (equivalently, absent when h+k+l is odd)."@en .
+
+xrdsim:extrinsicFaultProbability a owl:DatatypeProperty ;
+    rdfs:label "extrinsic fault probability (alpha')"@en ;
+    rdfs:domain xrdsim:StackingFaults ;
+    rdfs:range xsd:double .
+
+xrdsim:fDoublePrime a owl:DatatypeProperty ;
+    rdfs:label "anomalous scattering f'' (electrons)"@en ;
+    rdfs:domain xrdsim:AtomicScatteringFactor ;
+    rdfs:range xsd:double .
+
+xrdsim:fPrime a owl:DatatypeProperty ;
+    rdfs:label "anomalous scattering f' (electrons)"@en ;
+    rdfs:domain xrdsim:AtomicScatteringFactor ;
+    rdfs:range xsd:double .
+
+xrdsim:file a owl:DatatypeProperty ;
+    rdfs:label "file"@en .
+
+xrdsim:floorApplied a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II floor applied"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:fractionBasis a owl:DatatypeProperty ;
+    rdfs:label "fraction basis"@en ;
+    rdfs:domain xrdsim:PhaseFraction ;
+    rdfs:range xsd:string ;
+    skos:definition "Whether the fraction is by weight ('wt') or by volume ('vol'). Rietveld refinement yields weight fractions by default."@en .
+
+xrdsim:fractionValue a owl:DatatypeProperty ;
+    rdfs:label "fraction value"@en ;
+    rdfs:domain xrdsim:PhaseFraction ;
+    rdfs:range xsd:double ;
+    skos:definition "The numeric weight or volume fraction value (0 to 1)."@en .
+
+xrdsim:fractionalX a owl:DatatypeProperty ;
+    rdfs:label "fractional coordinate x"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xsd:double .
+
+xrdsim:fractionalY a owl:DatatypeProperty ;
+    rdfs:label "fractional coordinate y"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xsd:double .
+
+xrdsim:fractionalZ a owl:DatatypeProperty ;
+    rdfs:label "fractional coordinate z"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xsd:double .
+
+xrdsim:fullyObservable a owl:DatatypeProperty ;
+    rdfs:label "fully observable (every one of its parameters)"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:fwhm2ThetaDeg a owl:DatatypeProperty ;
+    rdfs:label "FWHM (deg 2-theta)"@en .
+
+xrdsim:fwhmGaussian2ThetaDeg a owl:DatatypeProperty ;
+    rdfs:label "Gaussian FWHM of this source (deg 2-theta)"@en .
+
+xrdsim:fwhmGaussianQ a owl:DatatypeProperty ;
+    rdfs:label "Gaussian FWHM of this source (A^-1)"@en .
+
+xrdsim:fwhmLorentzian2ThetaDeg a owl:DatatypeProperty ;
+    rdfs:label "Lorentzian FWHM of this source (deg 2-theta)"@en .
+
+xrdsim:fwhmLorentzianQ a owl:DatatypeProperty ;
+    rdfs:label "Lorentzian FWHM of this source (A^-1)"@en .
+
+xrdsim:gaussianVarianceAnglesDeg a owl:AnnotationProperty ;
+    rdfs:label "angles of the sampled Gaussian width curve"@en .
+
+xrdsim:gaussianVarianceCentideg2 a owl:DatatypeProperty ;
+    rdfs:label "Gaussian variance contribution (centideg^2)"@en .
+
+xrdsim:generatedAt a owl:DatatypeProperty ;
+    rdfs:label "generated at (UTC)"@en .
+
+xrdsim:generatedBy a owl:ObjectProperty ;
+    rdfs:label "generated by"@en ;
+    rdfs:range xrdsim:KGGenerationActivity .
+
+xrdsim:generatorScript a owl:DatatypeProperty ;
+    rdfs:label "generator script"@en .
+
+xrdsim:gonioRadius a owl:DatatypeProperty ;
+    rdfs:label "goniometer radius (mm)"@en ;
+    rdfs:domain xrdsim:DiffractometerGeometry ;
+    rdfs:range xsd:double .
+
+xrdsim:governedBy a owl:ObjectProperty ;
+    rdfs:label "governed by"@en ;
+    rdfs:range xrdsim:GoverningLaw ;
+    skos:definition "Links a causal relationship (e.g. a PeakShift caused by CrystalliteSize) to the governing law that quantifies it (e.g. ScherrerEquation)."@en .
+
+g2:U a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II U (centideg^2)"@en .
+
+g2:V a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II V (centideg^2)"@en .
+
+g2:W a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II W (centideg^2)"@en .
+
+g2:X a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II X (centideg)"@en .
+
+g2:Y a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II Y (centideg)"@en .
+
+g2:cifFile a owl:AnnotationProperty ;
+    rdfs:label "CIF file"@en .
+
+g2:integratedIntensity a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II integrated intensity Icorr * Fc^2 (GSAS-II units)"@en .
+
+g2:isotropicEquivalentCoefficients a owl:AnnotationProperty ;
+    rdfs:label "isotropic-equivalent Stephens coefficients"@en .
+
+g2:parameter a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II parameter name"@en .
+
+g2:parameterUncertainties a owl:AnnotationProperty ;
+    rdfs:label "relative uncertainty of each GSAS-II parameter of this node"@en .
+
+g2:refListRow a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II RefList row (h k l mult d pos sig gam Fosq Fcsq phase Icorr Prfo Trans ExtP)"@en .
+
+g2:shl a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II SH/L as set"@en .
+
+g2:shlEffective a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II SH/L used in the profile (max(SH/L, 0.002))"@en .
+
+g2:stephensCoefficients a owl:AnnotationProperty ;
+    rdfs:label "Stephens microstrain coefficients"@en .
+
+g2:unit a owl:AnnotationProperty ;
+    rdfs:label "GSAS-II unit"@en .
+
+g2:value a owl:AnnotationProperty ;
+    rdfs:label "value in GSAS-II units"@en .
+
+xrdsim:gsasFcalcSquared a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II Fc^2"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:gsasIntensityCorrection a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II Icorr"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:gsasVersion a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II version"@en .
+
+xrdsim:h_index a owl:DatatypeProperty ;
+    rdfs:label "h index"@en ;
+    rdfs:domain xrdsim:MillerIndices ;
+    rdfs:range xsd:integer .
+
+xrdsim:harmonicL a owl:DatatypeProperty ;
+    rdfs:label "harmonic order L"@en ;
+    rdfs:domain xrdsim:SphericalHarmonicsCoefficient ;
+    rdfs:range xsd:integer .
+
+xrdsim:harmonicN a owl:DatatypeProperty ;
+    rdfs:label "harmonic index N (crystal-symmetry harmonic)"@en ;
+    rdfs:domain xrdsim:SphericalHarmonicsCoefficient ;
+    rdfs:range xsd:integer .
+
+xrdsim:hasAbsorptionCorrection a owl:DatatypeProperty ;
+    rdfs:label "has absorption correction factor"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:double ;
+    skos:definition "The absorption correction A(theta) for this peak."@en .
+
+xrdsim:hasAtomicScatteringFactor a owl:ObjectProperty ;
+    rdfs:label "has atomic scattering factor"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xrdsim:AtomicScatteringFactor .
+
+xrdsim:hasAtomicSite a owl:ObjectProperty ;
+    rdfs:label "has atomic site"@en ;
+    rdfs:domain xrdsim:CrystallinePhase ;
+    rdfs:range xrdsim:AtomicSite .
+
+xrdsim:hasBackground a owl:ObjectProperty ;
+    rdfs:label "has background"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:BackgroundSignal .
+
+xrdsim:hasBackgroundCoefficient a owl:DatatypeProperty ;
+    rdfs:label "has background coefficients"@en ;
+    rdfs:domain xrdsim:PolynomialBackground ;
+    rdfs:range xsd:string ;
+    skos:definition "The polynomial background coefficients as a comma-separated string of values (e.g., '1.0, 0.0, 0.0'). Ordering follows the polynomial basis convention."@en .
+
+xrdsim:hasBackgroundModel a owl:ObjectProperty ;
+    rdfs:label "has background model"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:BackgroundModel ;
+    skos:definition "Links a powder diffraction pattern to the mathematical background model used in its simulation or refinement."@en .
+
+xrdsim:hasBackgroundSource a owl:ObjectProperty ;
+    rdfs:label "has background source"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:BackgroundSignal .
+
+xrdsim:hasBravaisLattice a owl:ObjectProperty ;
+    rdfs:label "has Bravais lattice"@en ;
+    rdfs:domain xrdsim:SpaceGroup ;
+    rdfs:range xrdsim:BravaisLattice .
+
+xrdsim:hasBroadeningCombinationRule a owl:ObjectProperty ;
+    rdfs:label "has broadening combination rule"@en .
+
+xrdsim:hasCause a owl:ObjectProperty ;
+    rdfs:label "has cause"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    skos:definition "Lists, at pattern level, every cause node of the pattern (sample conditions, physical quantities, instrument, background sources, noise)."@en .
+
+xrdsim:hasCenteringType a owl:ObjectProperty ;
+    rdfs:label "has centering type"@en ;
+    rdfs:domain xrdsim:BravaisLattice ;
+    rdfs:range xrdsim:CenteringType .
+
+xrdsim:hasCharacteristicLine a owl:ObjectProperty ;
+    rdfs:label "has characteristic line"@en ;
+    rdfs:domain xrdsim:FluorescenceBackground ;
+    rdfs:range xrdsim:CharacteristicLine .
+
+xrdsim:hasCoefficientCount a owl:DatatypeProperty ;
+    rdfs:label "has coefficient count"@en ;
+    rdfs:domain xrdsim:PolynomialBackground ;
+    rdfs:range xsd:integer ;
+    skos:definition "The number of coefficients in the polynomial background function."@en .
+
+xrdsim:hasComponent a owl:ObjectProperty ;
+    rdfs:label "has component"@en ;
+    rdfs:domain xrdsim:ObservedPeak ;
+    rdfs:range xrdsim:PeakComponent ;
+    rdfs:subPropertyOf obo:BFO_0000178 .
+
+xrdsim:hasConfoundingRelation a owl:ObjectProperty ;
+    rdfs:label "has confounding relation"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:ConfoundingRelation .
+
+xrdsim:hasCrystalStructure a owl:ObjectProperty ;
+    rdfs:label "has crystal structure"@en ;
+    rdfs:domain xrdsim:UnitCell ;
+    rdfs:range xrdsim:CrystalStructure .
+
+xrdsim:hasDSpacing a owl:ObjectProperty ;
+    rdfs:label "has d-spacing"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:InterplanarSpacing ;
+    skos:definition "Associates a diffraction peak with its interplanar spacing value."@en .
+
+xrdsim:hasDebyeAmplitude a owl:DatatypeProperty ;
+    rdfs:label "has Debye amplitude (A)"@en ;
+    rdfs:domain xrdsim:DebyeScatteringTerm ;
+    rdfs:range xsd:double .
+
+xrdsim:hasDebyeDisplacement a owl:DatatypeProperty ;
+    rdfs:label "has Debye displacement (U)"@en ;
+    rdfs:domain xrdsim:DebyeScatteringTerm ;
+    rdfs:range xsd:double ;
+    skos:definition "Mean-square displacement parameter for the Debye scattering term."@en .
+
+xrdsim:hasDebyeDistance a owl:DatatypeProperty ;
+    rdfs:label "has Debye distance (R)"@en ;
+    rdfs:domain xrdsim:DebyeScatteringTerm ;
+    rdfs:range xsd:double ;
+    skos:definition "Characteristic interatomic distance in angstroms for the Debye scattering term."@en .
+
+xrdsim:hasDebyeWallerFactor a owl:DatatypeProperty ;
+    rdfs:label "has Debye-Waller factor"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:double ;
+    skos:definition "The temperature factor correction exp(-2*M) = exp(-2*B*sin^2(theta)/lambda^2) for this peak."@en .
+
+xrdsim:hasDisplacementParameter a owl:ObjectProperty ;
+    rdfs:label "has displacement parameter"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xrdsim:AtomicDisplacementParameter .
+
+xrdsim:hasInstrumentalConfig a owl:ObjectProperty ;
+    rdfs:label "has instrumental configuration"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    skos:definition "Links a diffraction pattern to the instrumental setup (source, geometry, monochromator, IRF) used to produce it."@en .
+
+xrdsim:hasLPFactor a owl:DatatypeProperty ;
+    rdfs:label "has LP factor"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:double ;
+    skos:definition "The Lorentz-polarization correction factor for this peak at its 2-theta position."@en .
+
+xrdsim:hasLatticeParameter a owl:ObjectProperty ;
+    rdfs:label "has lattice parameter"@en ;
+    rdfs:domain xrdsim:CrystallinePhase ;
+    rdfs:range xrdsim:LatticeParameter .
+
+xrdsim:hasMicrostructuralFeature a owl:ObjectProperty ;
+    rdfs:label "has microstructural feature"@en ;
+    rdfs:domain xrdsim:PowderSpecimen ;
+    skos:definition "Associates the specimen with a microstructural quality (crystallite size, microstrain, texture, etc.) that may cause peak deviations."@en .
+
+xrdsim:hasMultiplicity a owl:DatatypeProperty ;
+    rdfs:label "has multiplicity"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:integer ;
+    skos:definition "The number of symmetry-equivalent {hkl} planes contributing to this powder reflection."@en .
+
+xrdsim:hasNoiseContribution a owl:ObjectProperty ;
+    rdfs:label "has noise contribution"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:StatisticalNoise ;
+    skos:definition "Links a powder diffraction pattern to a source of statistical noise present in the pattern."@en .
+
+xrdsim:hasNoiseSource a owl:ObjectProperty ;
+    rdfs:label "has noise source"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( xrdsim:CountingExposure xrdsim:DetectorReadout ) ] .
+
+xrdsim:hasNoiseUncertainty a owl:ObjectProperty ;
+    rdfs:label "has noise uncertainty"@en ;
+    rdfs:domain xrdsim:PeakObservable ;
+    rdfs:range xrdsim:NoiseInducedUncertainty .
+
+xrdsim:hasObservable a owl:ObjectProperty ;
+    rdfs:label "has observable"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:PeakObservable .
+
+xrdsim:hasObservedPeak a owl:ObjectProperty ;
+    rdfs:label "has observed peak"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:ObservedPeak .
+
+xrdsim:hasOccupancy a owl:ObjectProperty ;
+    rdfs:label "has occupancy"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xrdsim:SiteOccupancy .
+
+xrdsim:hasPatternDeviation a owl:ObjectProperty ;
+    rdfs:label "has pattern-level deviation"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:PeakDeviation ;
+    skos:definition "Links a pattern to a deviation that affects ALL peaks uniformly (e.g. zero-point shift, sample displacement)."@en .
+
+xrdsim:hasPeakDeviation a owl:ObjectProperty ;
+    rdfs:label "has peak deviation"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:PeakDeviation ;
+    rdfs:subPropertyOf xrdsim:hasMechanism ;
+    skos:definition "Associates a peak with a specific deviation from its ideal state."@en .
+
+xrdsim:hasPeakGamma a owl:DatatypeProperty ;
+    rdfs:label "has background peak gamma"@en ;
+    rdfs:domain xrdsim:BackgroundPeak ;
+    rdfs:range xsd:double .
+
+xrdsim:hasPeakIntensity a owl:DatatypeProperty ;
+    rdfs:label "has background peak intensity"@en ;
+    rdfs:domain xrdsim:BackgroundPeak ;
+    rdfs:range xsd:double .
+
+xrdsim:hasPeakPosition a owl:DatatypeProperty ;
+    rdfs:label "has background peak position"@en ;
+    rdfs:domain xrdsim:BackgroundPeak ;
+    rdfs:range xsd:double .
+
+xrdsim:hasPeakSigma a owl:DatatypeProperty ;
+    rdfs:label "has background peak sigma"@en ;
+    rdfs:domain xrdsim:BackgroundPeak ;
+    rdfs:range xsd:double .
+
+xrdsim:hasPhaseFraction a owl:ObjectProperty ;
+    rdfs:label "has phase fraction"@en ;
+    rdfs:domain xrdsim:PowderSpecimen ;
+    rdfs:range xrdsim:PhaseFraction ;
+    skos:definition "Links a specimen to a PhaseFraction instance that records the proportion of a specific phase within it."@en .
+
+xrdsim:hasPolynomialType a owl:DatatypeProperty ;
+    rdfs:label "has polynomial type"@en ;
+    rdfs:domain xrdsim:PolynomialBackground ;
+    rdfs:range xsd:string ;
+    skos:definition "The type of polynomial function used (e.g., 'chebyschev-1', 'cosine', 'Q^2 power series')."@en .
+
+xrdsim:hasPositionSensitivity a owl:ObjectProperty ;
+    rdfs:label "has position sensitivity"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:PositionSensitivity .
+
+xrdsim:hasReflection a owl:ObjectProperty ;
+    rdfs:label "has reflection"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:DiffractionPeak .
+
+xrdsim:hasSampleCondition a owl:ObjectProperty ;
+    rdfs:label "has sample condition"@en ;
+    rdfs:domain xrdsim:PowderSpecimen .
+
+xrdsim:hasSolidSolutionContent a owl:ObjectProperty ;
+    rdfs:label "has solid-solution content"@en ;
+    rdfs:domain xrdsim:CrystallinePhase ;
+    rdfs:range xrdsim:SolidSolutionContent .
+
+xrdsim:hasStructureFactorSquared a owl:DatatypeProperty ;
+    rdfs:label "has |F(hkl)|^2"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:double ;
+    skos:definition "The squared modulus of the STATIC structure factor for this reflection, computed from the atomic scattering factors, positions and occupancies of all atoms in the unit cell, WITHOUT the thermal factor. The Debye-Waller factor is hasDebyeWallerFactor and enters the intensity product once; GSAS-II Fc^2, which includes it, is gsasFcalcSquared."@en .
+
+xrdsim:hasTextureCorrection a owl:DatatypeProperty ;
+    rdfs:label "has texture correction factor"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:double ;
+    skos:definition "The preferred orientation correction P(hkl) for this peak, computed from the March-Dollase or spherical harmonics model."@en .
+
+xrdsim:hasUnit a owl:DatatypeProperty ;
+    rdfs:label "has unit"@en ;
+    rdfs:range xsd:string ;
+    skos:definition "Unit symbol of hasValue (e.g. 'angstrom', 'um', 'GSAS-II_microstrain' = 1e-6, 'degC')."@en .
+
+xrdsim:incidentEnergyKeV a owl:DatatypeProperty ;
+    rdfs:label "incident photon energy (keV)"@en .
+
+xrdsim:indicatesCause a owl:ObjectProperty ;
+    rdfs:label "indicates cause"@en ;
+    rdfs:domain xrdsim:DiagnosticPattern ;
+    skos:definition "Links a diagnostic pattern to the microstructural or instrumental feature it indicates."@en .
+
+xrdsim:inducedBy a owl:ObjectProperty ;
+    rdfs:label "induced by"@en ;
+    rdfs:domain xrdsim:NoiseInducedUncertainty ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( xrdsim:CountingExposure xrdsim:DetectorReadout ) ] .
+
+xrdsim:instrumentProfile a owl:ObjectProperty ;
+    rdfs:label "instrument profile (GSAS-II U..Y as simulated)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:integratedCounts a owl:DatatypeProperty ;
+    rdfs:label "integrated counts (counts x deg)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:intensityFactor a owl:DatatypeProperty ;
+    rdfs:label "multiplicative intensity factor"@en ;
+    rdfs:domain xrdsim:IntensityModification .
+
+xrdsim:intensityNormalization a owl:DatatypeProperty ;
+    rdfs:label "intensity normalization"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:intensityRatio a owl:DatatypeProperty ;
+    rdfs:label "intensity ratio (observed / expected)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:intervenedNode a owl:ObjectProperty ;
+    rdfs:label "intervened node"@en ;
+    rdfs:domain xrdsim:Intervention .
+
+xrdsim:interventionKind a owl:DatatypeProperty ;
+    rdfs:label "intervention kind (root | mediator)"@en ;
+    rdfs:domain xrdsim:Intervention .
+
+xrdsim:interventionOf a owl:ObjectProperty ;
+    rdfs:label "intervention of"@en ;
+    rdfs:domain xrdsim:SimulatedPattern ;
+    rdfs:range xrdsim:Intervention .
+
+xrdsim:ionizedByBeam a owl:DatatypeProperty ;
+    rdfs:label "incident photon energy above the vacancy shell's edge"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:kAlpha2IntensityRatio a owl:DatatypeProperty ;
+    rdfs:label "I(K-alpha-2) / I(K-alpha-1)"@en .
+
+xrdsim:kAlpha2Wavelength a owl:DatatypeProperty ;
+    rdfs:label "K-alpha-2 wavelength (A)"@en .
+
+xrdsim:k_index a owl:DatatypeProperty ;
+    rdfs:label "k index"@en ;
+    rdfs:domain xrdsim:MillerIndices ;
+    rdfs:range xsd:integer .
+
+xrdsim:kgVersion a owl:DatatypeProperty ;
+    rdfs:label "KG format version"@en .
+
+xrdsim:l_index a owl:DatatypeProperty ;
+    rdfs:label "l index"@en ;
+    rdfs:domain xrdsim:MillerIndices ;
+    rdfs:range xsd:integer .
+
+xrdsim:latticeChain a owl:ObjectProperty ;
+    rdfs:label "lattice step"@en .
+
+xrdsim:latticeParameterA a owl:DatatypeProperty ;
+    rdfs:label "lattice parameter a (A, rounded to 1e-6)"@en ;
+    rdfs:domain xrdsim:CrystallinePhase ;
+    rdfs:range xsd:double .
+
+xrdsim:latticeParameterC a owl:DatatypeProperty ;
+    rdfs:label "lattice parameter c (A, rounded to 1e-6)"@en ;
+    rdfs:domain xrdsim:CrystallinePhase ;
+    rdfs:range xsd:double .
+
+xrdsim:laueClass a owl:DatatypeProperty ;
+    rdfs:label "Laue class"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:lineDesignation a owl:DatatypeProperty ;
+    rdfs:label "Siegbahn line designation (Ka1, Ka2, Kb1, La1, Lb1)"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:lineEnergyKeV a owl:DatatypeProperty ;
+    rdfs:label "photon energy of the line, keV"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:lorentzFactor a owl:DatatypeProperty ;
+    rdfs:label "Lorentz factor"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:lorentzianAnglesDeg a owl:AnnotationProperty ;
+    rdfs:label "angles of the sampled Lorentzian width curve"@en .
+
+xrdsim:lorentzianFWHMCentideg a owl:DatatypeProperty ;
+    rdfs:label "Lorentzian FWHM contribution (centideg)"@en .
+
+xrdsim:lorentzianMixingFraction a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II LGmix"@en .
+
+xrdsim:maxCounts a owl:DatatypeProperty ;
+    rdfs:label "maximum counts of this source"@en .
+
+xrdsim:mechanism a owl:DatatypeProperty ;
+    rdfs:label "mechanism"@en .
+
+xrdsim:method a owl:DatatypeProperty ;
+    rdfs:label "method"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:metricConstraint a owl:DatatypeProperty ;
+    rdfs:label "metric constraint"@en ;
+    rdfs:domain xrdsim:CrystalSystem ;
+    rdfs:range xsd:string ;
+    skos:definition "Human- and machine-readable encoding of the lattice parameter constraints for this crystal system."@en .
+
+xrdsim:microstructuralFeatures a owl:ObjectProperty ;
+    rdfs:label "microstructural features (pattern-level list)"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern .
+
+xrdsim:minimumPoleDensity a owl:DatatypeProperty ;
+    rdfs:label "minimum pole density allowed by the sampling prior"@en ;
+    rdfs:domain xrdsim:SphericalHarmonicsTexture ;
+    rdfs:range xsd:double .
+
+xrdsim:nodeName a owl:DatatypeProperty ;
+    rdfs:label "prior node name"@en .
+
+xrdsim:noiseSeed a owl:DatatypeProperty ;
+    rdfs:label "noise random seed"@en .
+
+xrdsim:nominalWavelength a owl:DatatypeProperty ;
+    rdfs:label "nominal (calibrated) wavelength, angstrom"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:numberOfFreeAngleParameters a owl:DatatypeProperty ;
+    rdfs:label "number of free angle parameters"@en ;
+    rdfs:domain xrdsim:CrystalSystem ;
+    rdfs:range xsd:integer .
+
+xrdsim:numberOfFreeLengthParameters a owl:DatatypeProperty ;
+    rdfs:label "number of free length parameters"@en ;
+    rdfs:domain xrdsim:CrystalSystem ;
+    rdfs:range xsd:integer ;
+    skos:definition "How many independent lattice length parameters define the unit cell for this crystal system."@en .
+
+xrdsim:observable a owl:DatatypeProperty ;
+    rdfs:label "observable from the pattern (at least one of its parameters)"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:observedEvidence a owl:ObjectProperty ;
+    rdfs:label "observed evidence"@en ;
+    rdfs:domain xrdsim:DiagnosticPattern ;
+    rdfs:range xrdsim:PeakDeviation .
+
+xrdsim:observedIntensity a owl:DatatypeProperty ;
+    rdfs:label "observed intensity (a.u.)"@en ;
+    rdfs:range xsd:double ;
+    skos:definition "The actual intensity of this peak after applying all microstructural and instrumental effects."@en .
+
+xrdsim:observedPosition a owl:DatatypeProperty ;
+    rdfs:label "observed position (deg 2-theta)"@en ;
+    rdfs:range xsd:double ;
+    skos:definition "The actual 2-theta position of this peak in the (simulated or measured) pattern, including all shifts."@en .
+
+xrdsim:occupancyValue a owl:DatatypeProperty ;
+    rdfs:label "occupancy value"@en .
+
+xrdsim:ofParameter a owl:ObjectProperty ;
+    rdfs:label "of parameter"@en ;
+    rdfs:domain xrdsim:PositionSensitivity .
+
+xrdsim:ofReflection a owl:ObjectProperty ;
+    rdfs:label "of reflection"@en ;
+    rdfs:domain xrdsim:PeakComponent ;
+    rdfs:range xrdsim:DiffractionPeak .
+
+xrdsim:overlapsWith a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "overlaps with"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:DiffractionPeak ;
+    skos:definition "Indicates that two peaks are sufficiently close in 2-theta that their profiles overlap and cannot be independently resolved."@en .
+
+xrdsim:parameterName a owl:DatatypeProperty ;
+    rdfs:label "parameter name"@en .
+
+xrdsim:parameterValues a owl:ObjectProperty ;
+    rdfs:label "parameter values used"@en .
+
+xrdsim:patternData a owl:ObjectProperty ;
+    rdfs:label "pattern data"@en .
+
+xrdsim:peakPositionQ a owl:DatatypeProperty ;
+    rdfs:label "observed position q (A^-1)"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xsd:double .
+
+xrdsim:phaseLabel a owl:DatatypeProperty ;
+    rdfs:label "phase label"@en ;
+    rdfs:domain xrdsim:CrystallinePhase ;
+    rdfs:range xsd:string ;
+    skos:definition "Human-readable label for the phase, e.g. 'alpha-Fe', 'gamma-Al2O3'."@en .
+
+xrdsim:phaseScaleFraction a owl:DatatypeProperty ;
+    rdfs:label "phase scale fraction"@en ;
+    rdfs:domain xrdsim:PhaseFraction ;
+    rdfs:range xsd:double ;
+    skos:definition "GSAS-II phase scale of this phase divided by the sum over phases. What the decoder consumes; NOT a weight fraction."@en .
+
+xrdsim:points a owl:DatatypeProperty ;
+    rdfs:label "number of points"@en .
+
+xrdsim:polarizationFactor a owl:DatatypeProperty ;
+    rdfs:label "polarization factor"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:polarizationFraction a owl:DatatypeProperty ;
+    rdfs:label "beam polarization fraction"@en ;
+    rdfs:domain xrdsim:InstrumentResponseFunction .
+
+xrdsim:preferredAxis a owl:DatatypeProperty ;
+    rdfs:label "preferred orientation axis (hkl)"@en ;
+    rdfs:domain xrdsim:PreferredOrientation ;
+    rdfs:range xsd:string ;
+    skos:definition "The crystallographic direction along which crystallites preferentially align (e.g. '001', '110')."@en .
+
+xrdsim:priorBranch a owl:DatatypeProperty ;
+    rdfs:label "prior branch"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:priorDistribution a owl:DatatypeProperty ;
+    rdfs:label "prior distribution"@en .
+
+xrdsim:priorTemperatureC a owl:DatatypeProperty ;
+    rdfs:label "prior sample temperature (degC)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:priorVanadiumInBetaWtPct a owl:DatatypeProperty ;
+    rdfs:label "prior V in beta (wt%)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:prominenceCounts a owl:DatatypeProperty ;
+    rdfs:label "prominence (counts): drop from the maximum to the higher of the two minima separating it from higher maxima (noise-free Bragg profile on the pattern grid; one-sided at a range end)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:qMax a owl:DatatypeProperty ;
+    rdfs:label "q grid maximum (A^-1)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:qMin a owl:DatatypeProperty ;
+    rdfs:label "q grid minimum (A^-1)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:qPoints a owl:DatatypeProperty ;
+    rdfs:label "q grid points"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:qualityOf a owl:ObjectProperty ;
+    rdfs:label "quality of (phase)"@en ;
+    rdfs:domain obo:BFO_0000019 ;
+    rdfs:range xrdsim:CrystallinePhase ;
+    skos:definition "Links a phase-level quality (lattice parameter, crystallite size, microstrain, texture, displacement parameter) to the phase it characterises. Used instead of ofPhase, whose domain is PhaseFraction."@en .
+
+xrdsim:referenceState a owl:DatatypeProperty ;
+    rdfs:label "reference state"@en .
+
+xrdsim:referenceStateMaxIntensity a owl:DatatypeProperty ;
+    rdfs:label "strongest Bragg point of the configuration's reference state (GSAS-II units)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:referenceValue a owl:DatatypeProperty ;
+    rdfs:label "reference value"@en .
+
+xrdsim:relativeIntensityWithinPhase a owl:DatatypeProperty ;
+    rdfs:label "relative integrated intensity within the phase"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:relativeUncertainty a owl:DatatypeProperty ;
+    rdfs:label "relative uncertainty (sigma / |value|)"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:relativeUncertaintyWorstParameter a owl:DatatypeProperty ;
+    rdfs:label "largest relative uncertainty among the node's parameters"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:resolvedAboveNoise a owl:DatatypeProperty ;
+    rdfs:label "prominence >= 3 x the counting noise at that minimum: the dip separating the peak from a higher neighbour is visible"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:resolvedSingleReflection a owl:DatatypeProperty ;
+    rdfs:label "made of one reflection only"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:sampleSymmetry a owl:DatatypeProperty ;
+    rdfs:label "sample symmetry of the texture"@en ;
+    rdfs:domain xrdsim:SphericalHarmonicsTexture ;
+    rdfs:range xsd:string .
+
+xrdsim:samplingPrior a owl:DatatypeProperty ;
+    rdfs:label "sampling prior"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:scaleFactorValue a owl:DatatypeProperty ;
+    rdfs:label "histogram scale factor"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:sequenceIndex a owl:DatatypeProperty ;
+    rdfs:label "order of this shift in the position chain"@en ;
+    rdfs:domain xrdsim:PeakShift .
+
+xrdsim:setValue a owl:DatatypeProperty ;
+    rdfs:label "set value"@en ;
+    rdfs:domain xrdsim:Intervention .
+
+xrdsim:shapeLaw a owl:ObjectProperty ;
+    rdfs:label "shape law"@en ;
+    rdfs:range xrdsim:GoverningLaw .
+
+xrdsim:shapeParameters a owl:AnnotationProperty ;
+    rdfs:label "background shape parameters"@en .
+
+xrdsim:shapedBy a owl:ObjectProperty ;
+    rdfs:label "shaped by"@en ;
+    rdfs:domain xrdsim:PeakBroadening ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( xrdsim:SizeProfileShape xrdsim:MicrostrainProfileShape ) ] ;
+    skos:definition "Links a broadening contribution to the parameter that splits it between its Gaussian and Lorentzian parts. Kept apart from causedByFeature, whose value restrictions on Size/StrainBroadening name only the physical cause."@en .
+
+xrdsim:shiftMagnitude a owl:DatatypeProperty ;
+    rdfs:label "shift magnitude (deg 2-theta)"@en ;
+    rdfs:domain xrdsim:PeakShift ;
+    rdfs:range xsd:double ;
+    skos:definition "The signed angular displacement: observed_position - expected_position."@en .
+
+xrdsim:shiftMagnitudeQ a owl:DatatypeProperty ;
+    rdfs:label "shift magnitude (A^-1)"@en ;
+    rdfs:domain xrdsim:PeakShift .
+
+xrdsim:signalToNoise a owl:DatatypeProperty ;
+    rdfs:label "height / sqrt(height + background + readout^2) at the maximum"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:simulationParameters a owl:ObjectProperty ;
+    rdfs:label "simulation parameters"@en ;
+    rdfs:domain xrdsim:SimulatedPattern ;
+    rdfs:range xrdsim:SimulationSettings .
+
+xrdsim:simulatorScript a owl:DatatypeProperty ;
+    rdfs:label "simulator script"@en .
+
+xrdsim:siteMultiplicity a owl:DatatypeProperty ;
+    rdfs:label "site multiplicity in the unit cell"@en ;
+    rdfs:range xsd:double .
+
+xrdsim:source a owl:DatatypeProperty ;
+    rdfs:label "source of the prior range"@en .
+
+xrdsim:sourceRow a owl:DatatypeProperty ;
+    rdfs:label "source row (-1: none)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:spaceGroupNumber a owl:DatatypeProperty ;
+    rdfs:label "space group number"@en ;
+    rdfs:domain xrdsim:SpaceGroup ;
+    rdfs:range xsd:integer ;
+    skos:definition "International Tables number (1-230) identifying the space group."@en .
+
+xrdsim:spaceGroupSymbol a owl:DatatypeProperty ;
+    rdfs:label "space group symbol"@en ;
+    rdfs:domain xrdsim:SpaceGroup ;
+    rdfs:range xsd:string ;
+    skos:definition "Hermann-Mauguin symbol for the space group (e.g., 'Fm-3m', 'P6_3/mmc', 'Im-3m')."@en .
+
+xrdsim:specDigest a owl:DatatypeProperty ;
+    rdfs:label "hash of the system spec and its files"@en .
+
+xrdsim:sphericalHarmonicsOrder a owl:DatatypeProperty ;
+    rdfs:label "spherical-harmonics order (largest L)"@en ;
+    rdfs:domain xrdsim:SphericalHarmonicsTexture ;
+    rdfs:range xsd:integer .
+
+xrdsim:standardUncertainty a owl:DatatypeProperty ;
+    rdfs:label "standard uncertainty (unit of the observable)"@en ;
+    rdfs:domain xrdsim:NoiseInducedUncertainty ;
+    rdfs:range xsd:double .
+
+xrdsim:staticComponent a owl:DatatypeProperty ;
+    rdfs:label "static part of U_iso (A^2)"@en .
+
+xrdsim:strain a owl:DatatypeProperty ;
+    rdfs:label "fractional strain of this step"@en .
+
+xrdsim:stressMagnitude a owl:DatatypeProperty ;
+    rdfs:label "stress magnitude (MPa)"@en ;
+    rdfs:domain xrdsim:ResidualStress ;
+    rdfs:range xsd:double .
+
+xrdsim:targetElement a owl:DatatypeProperty ;
+    rdfs:label "target element"@en ;
+    rdfs:domain xrdsim:XRaySource ;
+    rdfs:range xsd:string ;
+    skos:definition "Anode element (e.g. 'Cu', 'Mo', 'Co', 'Cr')."@en .
+
+xrdsim:temperatureK a owl:DatatypeProperty ;
+    rdfs:label "temperature (K)"@en .
+
+xrdsim:thermalExpansionCoefficient a owl:DatatypeProperty ;
+    rdfs:label "linear CTE (1/K)"@en ;
+    rdfs:domain xrdsim:LatticeParameter .
+
+xrdsim:totalFWHM2ThetaDeg a owl:DatatypeProperty ;
+    rdfs:label "total FWHM, Thompson-Cox-Hastings (deg 2-theta)"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:totalFWHMQ a owl:DatatypeProperty ;
+    rdfs:label "total FWHM (A^-1)"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:totalGaussianVarianceCentideg2 a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II sig (centideg^2)"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:totalLorentzianFWHMCentideg a owl:DatatypeProperty ;
+    rdfs:label "GSAS-II gam (centideg)"@en ;
+    rdfs:domain xrdsim:DiffractionPeak .
+
+xrdsim:transformationMidpointC a owl:DatatypeProperty ;
+    rdfs:label "transformation midpoint T50 (degC)"@en .
+
+xrdsim:transformationStartFraction a owl:DatatypeProperty ;
+    rdfs:label "beta fraction below the transformation (f0)"@en .
+
+xrdsim:transformationWidthC a owl:DatatypeProperty ;
+    rdfs:label "transformation width w (degC)"@en .
+
+xrdsim:truncatedByRange a owl:DatatypeProperty ;
+    rdfs:label "maximum at an end of the measured 2-theta range (peak partly outside it)"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:twinFaultProbability a owl:DatatypeProperty ;
+    rdfs:label "twin fault probability (beta)"@en ;
+    rdfs:domain xrdsim:TwinFaults ;
+    rdfs:range xsd:double .
+
+xrdsim:twoThetaMax a owl:DatatypeProperty ;
+    rdfs:label "2-theta grid maximum (deg)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:twoThetaMin a owl:DatatypeProperty ;
+    rdfs:label "2-theta grid minimum (deg)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:uIsoValue a owl:DatatypeProperty ;
+    rdfs:label "U_iso value (A^2)"@en .
+
+xrdsim:uncertaintyFractionOfPriorRange a owl:DatatypeProperty ;
+    rdfs:label "standard uncertainty as a fraction of the prior range"@en ;
+    rdfs:range xsd:double ;
+    skos:definition "Used for causes whose true value can be near zero (zero offset, displacement, LGmix), where sigma/|value| is meaningless. Unobservable at 0.25 or above."@en .
+
+xrdsim:vacancyShell a owl:DatatypeProperty ;
+    rdfs:label "shell whose vacancy the line fills (e.g. 1S1/2 for K lines)"@en ;
+    rdfs:range xsd:string .
+
+xrdsim:valueQ a owl:DatatypeProperty ;
+    rdfs:label "value in q (A^-1)"@en .
+
+xrdsim:visibleAboveNoise a owl:DatatypeProperty ;
+    rdfs:label "signal to noise >= 3"@en ;
+    rdfs:range xsd:boolean .
+
+xrdsim:wavelength a owl:DatatypeProperty ;
+    rdfs:label "wavelength (A)"@en .
+
+xrdsim:wavelengthUnit a owl:DatatypeProperty ;
+    rdfs:label "wavelength unit"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:wavelengthValue a owl:DatatypeProperty ;
+    rdfs:label "wavelength value (Angstrom)"@en ;
+    rdfs:domain xrdsim:Wavelength ;
+    rdfs:range xsd:double .
+
+xrdsim:weightFraction a owl:DatatypeProperty ;
+    rdfs:label "weight fraction"@en ;
+    rdfs:domain xrdsim:PhaseFraction ;
+    rdfs:range xsd:double .
+
+xrdsim:widthCurve a owl:ObjectProperty ;
+    rdfs:label "sampled instrument width curve"@en .
+
+xrdsim:wyckoffLetter a owl:DatatypeProperty ;
+    rdfs:label "Wyckoff letter"@en ;
+    rdfs:domain xrdsim:AtomicSite ;
+    rdfs:range xsd:string .
+
+xrdsim:xAxis a owl:DatatypeProperty ;
+    rdfs:label "x axis"@en .
+
+xrdsim:xAxisQuantity a owl:DatatypeProperty ;
+    rdfs:label "x-axis quantity"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:xAxisUnit a owl:DatatypeProperty ;
+    rdfs:label "x-axis unit"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:zeroShift a owl:DatatypeProperty ;
+    rdfs:label "zero shift (deg 2-theta)"@en ;
+    rdfs:domain xrdsim:SimulationSettings .
+
+xrdsim:AbsorptionEffect a owl:Class ;
+    rdfs:label "Absorption Effect"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:LinearAbsorptionCoefficient ],
+        xrdsim:IntensityModification ;
+    skos:definition "Angle-dependent intensity reduction caused by X-ray absorption in the specimen (micro-absorption in multiphase materials)."@en .
+
+xrdsim:AbsorptionFactor a owl:Class ;
+    rdfs:label "Absorption Factor A(theta)"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Correction for X-ray absorption in the specimen. In Bragg-Brentano geometry with an infinitely thick flat specimen, A is independent of theta (A = 1/(2*mu)). For thin specimens or capillary geometry, A depends on theta and specimen dimensions."@en .
+
+xrdsim:AirScatter a owl:Class ;
+    rdfs:label "Air Scatter"@en ;
+    rdfs:comment "Angular dependence: air scatter intensity generally decreases with increasing 2-theta. At low angles the direct and scattered beams pass through more air, and the solid angle subtended by air in the beam is larger. Minimised by reducing the air path length or using vacuum/He enclosures."@en ;
+    rdfs:subClassOf xrdsim:BackgroundSignal ;
+    skos:definition "Scattering of X-rays by air molecules in the beam path between source, specimen, and detector. Produces a broad, smooth background that generally decreases with increasing 2-theta. Can be reduced by evacuating the beam path or using a helium atmosphere."@en .
+
+xrdsim:BL_cF a xrdsim:BravaisLattice ;
+    xrdsim:hasCenteringType xrdsim:FaceCenteringAll .
+
+xrdsim:BL_cI a xrdsim:BravaisLattice ;
+    xrdsim:hasCenteringType xrdsim:BodyCentering .
+
+xrdsim:BL_hP a xrdsim:BravaisLattice ;
+    xrdsim:hasCenteringType xrdsim:PrimitiveCentering .
+
+xrdsim:BL_mP a xrdsim:BravaisLattice ;
+    xrdsim:hasCenteringType xrdsim:PrimitiveCentering .
+
+xrdsim:BaseCenteringA a xrdsim:CenteringType ;
+    rdfs:label "A-Centered (A)"@en ;
+    skos:definition "Centering translation (0, 1/2, 1/2). General absence condition: k + l = odd are absent."@en .
+
+xrdsim:BaseCenteringB a xrdsim:CenteringType ;
+    rdfs:label "B-Centered (B)"@en ;
+    skos:definition "Centering translation (1/2, 0, 1/2). General absence condition: h + l = odd are absent."@en .
+
+xrdsim:BaseCenteringC a xrdsim:CenteringType ;
+    rdfs:label "C-Centered (C)"@en ;
+    skos:definition "Centering translation (1/2, 1/2, 0). General absence condition: h + k = odd are absent."@en .
+
+xrdsim:BeamPolarization a owl:Class ;
+    rdfs:label "Beam Polarization"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Polarization fraction of the incident beam (instprm Polariz.; 0.5 unpolarized)."@en .
+
+xrdsim:BraggBrentanoGeometry a owl:Class ;
+    rdfs:label "Bragg-Brentano (Parafocusing) Geometry"@en ;
+    rdfs:subClassOf xrdsim:DiffractometerGeometry ;
+    skos:definition "The most common laboratory powder diffractometer geometry using divergent beam, flat specimen, and para-focusing arrangement."@en .
+
+xrdsim:BraggsLaw a owl:Class ;
+    rdfs:label "Bragg's Law"@en ;
+    rdfs:seeAlso mds:BraggsLaw ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:Wavelength ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:InterplanarSpacing ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:PeakPosition2Theta ],
+        xrdsim:GoverningLaw ;
+    skos:definition "n*lambda = 2*d*sin(theta). Relates X-ray wavelength, interplanar spacing, and diffraction angle."@en .
+
+xrdsim:CellVolumeFactor a owl:Class ;
+    rdfs:label "Cell Volume Factor"@en ;
+    rdfs:subClassOf xrdsim:IntensityFactorContribution ;
+    skos:definition "Factor 1/V_cell (GSAS-II Vst); determined by the lattice parameters."@en .
+
+xrdsim:CharacteristicLine a owl:Class ;
+    rdfs:label "Characteristic Line"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "A record of one characteristic X-ray emission line of an element of the specimen (K-alpha1, K-alpha2, K-beta1, L-alpha1 or L-beta1) as it bears on the fluorescence background of a pattern: the vacancy shell and its absorption edge, the line energy, whether the incident beam ionizes the shell, the line's transmission through the air between specimen and detector, whether its energy is above the detector threshold, and whether it is therefore counted."@en .
+
+xrdsim:ChemicalExpansionShift a owl:Class ;
+    rdfs:label "Chemical Expansion Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:OxygenNonstoichiometry ],
+        [ a owl:Restriction ;
+            owl:hasValue xrdsim:TanThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        xrdsim:PeakShift ;
+    skos:definition "Peak shift from the lattice expansion caused by point-defect (e.g. oxygen-vacancy) concentration."@en .
+
+xrdsim:ChemicalOrdering a owl:Class ;
+    rdfs:label "Chemical Ordering"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Long-range ordering of atomic species on sublattices, lowering the translational symmetry and producing superlattice reflections at positions forbidden by the disordered structure."@en .
+
+xrdsim:ComptonScattering a owl:Class ;
+    rdfs:label "Compton Scattering"@en ;
+    rdfs:comment "Angular dependence: Compton (incoherent) scattering intensity increases with 2-theta, following approximately (1 + cos^2(2theta))/2 times the incoherent scattering function S(Q,Z). More prominent for light elements (low Z) because the ratio of incoherent to coherent scattering increases as Z decreases."@en ;
+    rdfs:subClassOf xrdsim:BackgroundSignal ;
+    skos:altLabel "Incoherent Scattering"@en ;
+    skos:definition "Incoherent (inelastic) scattering of X-ray photons by electrons, producing a smooth background that increases with 2-theta. More prominent for specimens containing light elements (low Z). The Compton-modified radiation is shifted to longer wavelength and does not contribute to Bragg peaks."@en .
+
+xrdsim:Concentration a owl:Class ;
+    rdfs:label "Chemical Concentration"@en ;
+    rdfs:seeAlso mds:Concentration ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+xrdsim:ConstantDependence a xrdsim:AngularDependence ;
+    rdfs:label "Constant (angle-independent)"@en ;
+    skos:definition "delta(2theta) = const. Characteristic of zero-point calibration error. All peaks are shifted by the same absolute amount in 2-theta."@en .
+
+xrdsim:CosThetaDependence a xrdsim:AngularDependence ;
+    rdfs:label "cos(theta) Dependence"@en ;
+    skos:definition "delta(2theta) ~ -(2*s/R)*cos(theta), where s = specimen displacement, R = goniometer radius. Largest shift at low angles, vanishes at 2theta = 180 deg. Diagnostic: if a residual peak-position error follows cos(theta), it is specimen displacement."@en .
+
+xrdsim:DebyeScherrerGeometry a owl:Class ;
+    rdfs:label "Debye-Scherrer (Capillary) Geometry"@en ;
+    rdfs:subClassOf xrdsim:DiffractometerGeometry ;
+    skos:definition "Transmission geometry using a cylindrical capillary specimen, eliminating preferred orientation and transparency effects but introducing different aberrations."@en .
+
+xrdsim:DetectorNoise a owl:Class ;
+    rdfs:label "Detector Noise"@en ;
+    rdfs:subClassOf xrdsim:StatisticalNoise ;
+    skos:definition "Electronic noise from the detector readout, including dark current and readout noise. Typically small for modern photon-counting and CCD detectors but can be significant at very low count rates or with older detector technologies."@en .
+
+xrdsim:ER_F_centering a xrdsim:GeneralExtinctionRule ;
+    xrdsim:appliesToReflectionClass "hkl" ;
+    xrdsim:extinctionCondition "hkl: h+k, h+l, k+l = 2n (all odd or all even)" .
+
+xrdsim:ER_I_centering a xrdsim:GeneralExtinctionRule ;
+    xrdsim:appliesToReflectionClass "hkl" ;
+    xrdsim:extinctionCondition "hkl: h+k+l = 2n" .
+
+xrdsim:ER_P21c_0k0 a xrdsim:ScrewAxisExtinction ;
+    xrdsim:appliesToReflectionClass "0k0" ;
+    xrdsim:extinctionCondition "0k0: k = 2n" .
+
+xrdsim:ER_P21c_h0l a xrdsim:GlidePlaneExtinction ;
+    xrdsim:appliesToReflectionClass "h0l" ;
+    xrdsim:extinctionCondition "h0l: l = 2n" .
+
+xrdsim:ER_P63mmc_00l a xrdsim:ScrewAxisExtinction ;
+    xrdsim:appliesToReflectionClass "00l" ;
+    xrdsim:extinctionCondition "00l: l = 2n" .
+
+xrdsim:ER_P63mmc_hhl a xrdsim:GlidePlaneExtinction ;
+    xrdsim:appliesToReflectionClass "hh-2hl" ;
+    xrdsim:extinctionCondition "hh-2hl: l = 2n" .
+
+xrdsim:ExperimentalPattern a owl:Class ;
+    rdfs:label "Experimental Diffraction Pattern"@en ;
+    rdfs:subClassOf xrdsim:PowderDiffractionPattern ;
+    skos:definition "A powder diffraction pattern obtained from an actual measurement."@en .
+
+xrdsim:ExtinctionEffect a owl:Class ;
+    rdfs:label "Primary/Secondary Extinction Effect"@en ;
+    rdfs:subClassOf xrdsim:IntensityModification ;
+    skos:definition "Reduction in observed intensity of strong reflections due to re-diffraction of the diffracted beam (primary) or absorption of the incident beam by strongly diffracting crystallites (secondary)."@en .
+
+xrdsim:FWHM a owl:Class ;
+    rdfs:label "Full Width at Half Maximum (FWHM)"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minExclusive 0e+00 ] ) ] ],
+        xrdsim:PeakBreadth ;
+    skos:definition "The angular width (in 2-theta) of a diffraction peak measured at half of its maximum intensity."@en .
+
+xrdsim:GaussianWidthObservable a owl:Class ;
+    rdfs:label "Gaussian Width (observable)"@en ;
+    rdfs:subClassOf xrdsim:PeakBreadth,
+        xrdsim:PeakObservable ;
+    skos:definition "GSAS-II Gaussian variance sig (centideg^2), floored at 0.001. Combination rule: sum of the variance contributions."@en .
+
+xrdsim:HKLDependentPeakShift a owl:Class ;
+    rdfs:label "hkl-Dependent Peak Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:HKLDependentVariation ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        xrdsim:PeakShift ;
+    skos:definition "A peak shift whose magnitude varies by reflection (hkl), caused by the anisotropic elastic response of differently oriented grains to a common stress state (Type II intergranular stress). Different crystallographic directions have different elastic stiffnesses, producing orientation-dependent lattice strains. Not to be confused with the uniform shift from Type I macrostress."@en .
+
+xrdsim:HydrostaticStrainShift a owl:Class ;
+    rdfs:label "Hydrostatic Strain Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:ResidualHydrostaticStrain ],
+        [ a owl:Restriction ;
+            owl:hasValue xrdsim:TanThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        xrdsim:PeakShift ;
+    skos:definition "Peak shift from residual hydrostatic strain."@en .
+
+xrdsim:InstrumentalBroadening a owl:Class ;
+    rdfs:label "Instrumental Broadening"@en ;
+    rdfs:comment "Deconvolution: To extract the physical (sample) broadening from the observed broadening, the instrumental contribution must be removed. For Gaussian components: beta_sample^2 = beta_obs^2 - beta_inst^2. For Lorentzian components: beta_sample = beta_obs - beta_inst. The IRF is measured from a standard reference material (e.g. NIST SRM 660 LaB6) with negligible sample broadening."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:InstrumentResponseFunction ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesProfileShape ;
+            owl:someValuesFrom xrdsim:PseudoVoigtProfile ],
+        xrdsim:PeakBroadening ;
+    skos:definition "Peak broadening from the diffractometer optics: finite source size, slit widths, detector resolution, beam divergence, and wavelength dispersion. Determined from a standard reference material (e.g. LaB6 SRM 660)."@en .
+
+xrdsim:IntegratedIntensityObservable a owl:Class ;
+    rdfs:label "Integrated Intensity (observable)"@en ;
+    rdfs:subClassOf xrdsim:PeakIntensity,
+        xrdsim:PeakObservable ;
+    skos:definition "GSAS-II Icorr * Fc^2 for the K-alpha-1 line. Combination rule: product of the intensity factors."@en .
+
+xrdsim:InterventionShift a owl:Class ;
+    rdfs:label "Intervention Shift"@en ;
+    rdfs:subClassOf xrdsim:PeakShift ;
+    skos:definition "Shift that closes the position chain when a lattice parameter was set by intervention rather than by its causes."@en .
+
+xrdsim:InverseCosThetaDependence a xrdsim:AngularDependence ;
+    rdfs:label "1/cos(theta) Dependence"@en ;
+    skos:definition "beta ~ K*lambda / (D * cos(theta)). Size broadening: increases slowly at low angles, diverges as theta approaches 90 deg. In a Williamson-Hall plot (beta*cos(theta) vs sin(theta)), size broadening appears as the y-intercept."@en .
+
+xrdsim:KAlphaDoublet a owl:Class ;
+    rdfs:label "K-alpha Doublet Splitting"@en ;
+    rdfs:comment "Angular dependence: delta(2theta)_doublet = 2*(lambda_Ka2 - lambda_Ka1) * tan(theta) / lambda_avg. Increases monotonically with theta. For Cu K-alpha: delta(2theta) is ~0.05 deg at 2theta=30 deg, ~0.13 deg at 60 deg, ~0.5 deg at 120 deg. When K-alpha-2 is not stripped: peaks appear as asymmetric doublets at high angles, which should not be confused with stacking-fault asymmetry."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:Wavelength ],
+        xrdsim:PeakDeviation ;
+    skos:definition "The splitting of each diffraction peak into two components (K-alpha-1 and K-alpha-2) due to the two characteristic X-ray emission lines. The splitting in 2-theta increases with scattering angle: delta(2theta) = (lambda_2 - lambda_1) * (2 / (lambda * cos(theta) * tan(theta) / sin(theta))) approximately. At low angles the doublet is unresolved; above ~40-50 deg 2-theta (Cu K-alpha) the splitting becomes clearly visible. K-alpha-2 intensity is approximately half of K-alpha-1."@en .
+
+xrdsim:KGGenerationActivity a owl:Class ;
+    rdfs:label "KG Generation Activity"@en ;
+    rdfs:subClassOf prov:Activity,
+        cco:ont00000366 .
+
+xrdsim:LorentzFactorEffect a owl:Class ;
+    rdfs:label "Lorentz Factor"@en ;
+    rdfs:subClassOf xrdsim:IntensityFactorContribution ;
+    skos:definition "Factor 1 / (2 sin^2 theta cos theta) at the reflection's observed position; determined by that position."@en .
+
+xrdsim:LorentzianWidthObservable a owl:Class ;
+    rdfs:label "Lorentzian Width (observable)"@en ;
+    rdfs:subClassOf xrdsim:PeakBreadth,
+        xrdsim:PeakObservable ;
+    skos:definition "GSAS-II Lorentzian FWHM gam (centideg), floored at 0.001. Combination rule: sum of the Lorentzian contributions."@en .
+
+xrdsim:MarchDollaseModel a owl:Class ;
+    rdfs:label "March-Dollase Preferred Orientation Model"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:PreferredOrientation ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:PeakIntensity ],
+        xrdsim:GoverningLaw ;
+    skos:definition "P(alpha) = (r^2 * cos^2(alpha) + sin^2(alpha)/r)^(-3/2). Describes the correction to reflection intensities due to preferred orientation with a single preferred axis and ratio parameter r."@en .
+
+xrdsim:MicroStress a owl:Class ;
+    rdfs:label "Type III Microstress"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causesMicrostrain ;
+            owl:someValuesFrom xrdsim:Microstrain ],
+        xrdsim:ResidualStress ;
+    skos:definition "Intra-granular stress fluctuations from dislocations, point defects, etc. Manifests as peak broadening rather than shift."@en .
+
+xrdsim:MultiplicityFactor a owl:Class ;
+    rdfs:label "Multiplicity Factor"@en ;
+    rdfs:subClassOf xrdsim:IntensityFactorContribution ;
+    skos:definition "Factor equal to the number of symmetry-equivalent planes in the reflection's family; determined by the space group."@en .
+
+xrdsim:Orthorhombic a owl:Class ;
+    rdfs:label "Orthorhombic"@en ;
+    rdfs:comment "d-spacing formula: 1/d^2 = h^2/a^2 + k^2/b^2 + l^2/c^2"@en ;
+    rdfs:subClassOf xrdsim:CrystalSystem ;
+    skos:definition "Crystal system with a != b != c and alpha = beta = gamma = 90 deg."@en ;
+    xrdsim:metricConstraint "a!=b!=c; alpha=beta=gamma=90" ;
+    xrdsim:numberOfFreeAngleParameters 0 ;
+    xrdsim:numberOfFreeLengthParameters 3 .
+
+xrdsim:PeakPositionObservable a owl:Class ;
+    rdfs:label "Peak Position (observable)"@en ;
+    rdfs:subClassOf xrdsim:PeakObservable,
+        xrdsim:PeakPosition2Theta ;
+    skos:definition "Observed 2-theta position (deg). Combination rule: reference position plus the sum of shifts, in sequence order."@en .
+
+xrdsim:PhaseFractionEffect a owl:Class ;
+    rdfs:label "Phase Fraction Factor"@en ;
+    rdfs:subClassOf xrdsim:IntensityFactorContribution ;
+    skos:definition "Factor equal to the phase's scale fraction (GSAS-II phase Scale); caused by the phase fraction."@en .
+
+xrdsim:PolarizationEffect a owl:Class ;
+    rdfs:label "Polarization Factor"@en ;
+    rdfs:subClassOf xrdsim:IntensityFactorContribution ;
+    skos:definition "Polarization correction at the reflection's position (GSASIIpwd.Polarization); caused by the beam polarization."@en .
+
+xrdsim:PseudoVoigtProfile a owl:Class ;
+    rdfs:label "Pseudo-Voigt Profile"@en ;
+    rdfs:comment "Diagnostic: eta (Lorentzian fraction) directly encodes the balance of size vs strain broadening. eta -> 1: size-dominated (small crystallites). eta -> 0: strain-dominated (high dislocation density). eta ~ 0.5: comparable contributions. This is because convolution of Lorentzian (size) and Gaussian (strain) profiles yields a Voigt function, which the pseudo-Voigt approximates."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:mixingParameter ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] [ xsd:maxInclusive 1e+00 ] ) ] ],
+        xrdsim:PeakProfileFunction ;
+    skos:definition "A linear combination of Gaussian and Lorentzian functions: pV = eta*L + (1-eta)*G, where eta is the mixing parameter (0 = pure Gaussian, 1 = pure Lorentzian). Used when both size and strain broadening are present."@en ;
+    xrdsim:hasBroadeningCombinationRule xrdsim:VoigtConvolutionRule .
+
+xrdsim:RhombohedralCentering a xrdsim:CenteringType ;
+    rdfs:label "Rhombohedral (R) on hexagonal axes"@en ;
+    skos:definition "Centering translations (2/3,1/3,1/3) and (1/3,2/3,2/3). General absence condition (hexagonal axes): -h + k + l != 3n are absent."@en .
+
+xrdsim:SampleHolderScatter a owl:Class ;
+    rdfs:label "Sample Holder Scatter"@en ;
+    rdfs:subClassOf xrdsim:BackgroundSignal ;
+    skos:definition "Diffraction or diffuse scattering from the sample container, substrate, or holder. Examples: a broad amorphous hump from a glass capillary or slide, sharp parasitic peaks from a crystalline substrate (e.g., Si wafer), or broad features from polymer sample holders. Can overlap with specimen peaks and must be accounted for in the background model."@en .
+
+xrdsim:SatellitePeak a owl:Class ;
+    rdfs:label "Satellite Peak"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:StructuralModulation ],
+        xrdsim:ExtraPeak ;
+    skos:definition "Peaks flanking a main Bragg reflection caused by periodic modulation of the structure (compositional modulation, charge-density waves)."@en .
+
+xrdsim:SecondaryPhasePeak a owl:Class ;
+    rdfs:label "Secondary Phase Peak"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:PhaseFraction ],
+        xrdsim:ExtraPeak ;
+    skos:definition "An extra peak from a distinct crystalline phase present as an impurity or secondary constituent."@en .
+
+xrdsim:SinSqThetaOverLambdaSqDependence a xrdsim:AngularDependence ;
+    rdfs:label "sin^2(theta)/lambda^2 Dependence"@en ;
+    skos:definition "I ~ exp(-2*B*sin^2(theta)/lambda^2). The Debye-Waller intensity attenuation: high-angle reflections are progressively suppressed by atomic thermal vibrations. A Wilson plot (ln(I/I_calc) vs sin^2(theta)/lambda^2) yields B from the slope."@en .
+
+xrdsim:SpecimenTransparency a owl:Class ;
+    rdfs:label "Specimen Transparency"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "1 / mu_eff (cm): depth scale of beam penetration in Bragg-Brentano geometry (GSAS-II Transparency). The inverse of the effective linear absorption coefficient."@en .
+
+xrdsim:SpecimenTransparencyAsymmetry a owl:Class ;
+    rdfs:label "Specimen Transparency Asymmetry"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:LinearAbsorptionCoefficient ],
+        xrdsim:AsymmetryEffect ;
+    skos:definition "Peak asymmetry caused by depth-dependent diffraction in a specimen with low linear absorption coefficient."@en .
+
+xrdsim:StaticStructureFactor a owl:Class ;
+    rdfs:label "Static Structure Factor"@en ;
+    rdfs:subClassOf xrdsim:IntensityFactorContribution ;
+    skos:definition "|F(hkl)|^2 at full occupancy and zero atomic displacement; determined by the atomic sites (species and positions) and the reflection's d-spacing."@en .
+
+xrdsim:StructuralModulation a owl:Class ;
+    rdfs:label "Structural Modulation"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "A periodic modulation of the crystal structure (compositional, displacive, or magnetic) producing satellite reflections flanking the main Bragg peaks, separated by the modulation wavevector q."@en .
+
+xrdsim:SuperlatticePeak a owl:Class ;
+    rdfs:label "Superlattice Peak"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:ChemicalOrdering ],
+        xrdsim:ExtraPeak ;
+    skos:definition "A weak extra reflection arising from long-range chemical or magnetic ordering that lowers the translational symmetry."@en .
+
+xrdsim:Tetragonal a owl:Class ;
+    rdfs:label "Tetragonal"@en ;
+    rdfs:comment "d-spacing formula: 1/d^2 = (h^2 + k^2)/a^2 + l^2/c^2"@en ;
+    rdfs:subClassOf xrdsim:CrystalSystem ;
+    skos:definition "Crystal system with a = b != c and alpha = beta = gamma = 90 deg."@en ;
+    xrdsim:metricConstraint "a=b!=c; alpha=beta=gamma=90" ;
+    xrdsim:numberOfFreeAngleParameters 0 ;
+    xrdsim:numberOfFreeLengthParameters 2 .
+
+xrdsim:ThermalDiffuseScattering a owl:Class ;
+    rdfs:label "Thermal Diffuse Scattering"@en ;
+    rdfs:subClassOf xrdsim:BackgroundSignal ;
+    skos:definition "Background contribution from inelastic phonon scattering that increases with temperature."@en .
+
+xrdsim:ThermalExpansionRelation a owl:Class ;
+    rdfs:label "Thermal Expansion Relation"@en ;
+    rdfs:seeAlso mds:ThermalExpansionRelation ;
+    rdfs:subClassOf xrdsim:GoverningLaw ;
+    skos:definition "a(T) = a_0 * (1 + alpha_CTE * delta_T). Relates lattice parameter to temperature via the coefficient of thermal expansion."@en .
+
+xrdsim:Triclinic a owl:Class ;
+    rdfs:label "Triclinic"@en ;
+    rdfs:comment "d-spacing formula: 1/d^2 = h^2*a*^2 + k^2*b*^2 + l^2*c*^2 + 2*k*l*b**c**cos(alpha*) + 2*h*l*a**c**cos(beta*) + 2*h*k*a**b**cos(gamma*), where a*, b*, c*, alpha*, beta*, gamma* are reciprocal lattice parameters and angles."@en ;
+    rdfs:subClassOf xrdsim:CrystalSystem ;
+    skos:definition "Crystal system with a != b != c and alpha != beta != gamma, the lowest symmetry."@en ;
+    xrdsim:metricConstraint "a!=b!=c; alpha!=beta!=gamma (no constraints)" ;
+    xrdsim:numberOfFreeAngleParameters 3 ;
+    xrdsim:numberOfFreeLengthParameters 3 .
+
+xrdsim:Trigonal a owl:Class ;
+    rdfs:label "Trigonal"@en ;
+    rdfs:subClassOf xrdsim:CrystalSystem ;
+    skos:definition "Crystal system with a = b = c and alpha = beta = gamma != 90 deg (rhombohedral setting), or embedded in hexagonal axes."@en ;
+    xrdsim:metricConstraint "a=b=c; alpha=beta=gamma!=90 (rhombohedral); or a=b!=c; alpha=beta=90,gamma=120 (hexagonal axes)" ;
+    xrdsim:numberOfFreeAngleParameters 1 ;
+    xrdsim:numberOfFreeLengthParameters 2 .
+
+xrdsim:VegardsLaw a owl:Class ;
+    rdfs:label "Vegard's Law"@en ;
+    rdfs:seeAlso mds:VegardsLaw ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:Concentration ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:LatticeParameter ],
+        xrdsim:GoverningLaw ;
+    skos:definition "Empirical rule: the lattice parameter of a solid solution varies linearly with solute concentration."@en .
+
+xrdsim:WarrenModel a owl:Class ;
+    rdfs:label "Warren Stacking Fault Model"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:StackingFaults ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:FaultBroadening ],
+        xrdsim:GoverningLaw ;
+    skos:definition "Model for calculating the hkl-dependent broadening and asymmetry of diffraction peaks caused by stacking faults in close-packed structures."@en .
+
+xrdsim:XRaySource a owl:Class ;
+    rdfs:label "X-Ray Source"@en ;
+    rdfs:subClassOf obo:BFO_0000040 ;
+    skos:definition "The X-ray source used for diffraction, characterized by its target material, wavelength(s), and emission spectrum."@en .
+
+xrdsim:belongsToCrystalSystem a owl:ObjectProperty ;
+    rdfs:label "belongs to crystal system"@en ;
+    rdfs:domain xrdsim:SpaceGroup ;
+    rdfs:range xrdsim:CrystalSystem .
+
+xrdsim:belongsToPhase a owl:ObjectProperty ;
+    rdfs:label "belongs to phase"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:CrystallinePhase ;
+    skos:definition "Associates a diffraction peak with the crystalline phase that produces it."@en .
+
+xrdsim:causedBy a owl:ObjectProperty ;
+    rdfs:label "caused by"@en ;
+    rdfs:domain xrdsim:MechanismContribution ;
+    skos:definition "Most general cause link from a mechanism contribution to the quality that produces it. causedByFeature (whose domain is PeakDeviation) is a sub-property."@en .
+
+xrdsim:determinedBy a owl:ObjectProperty ;
+    rdfs:label "determined by"@en ;
+    rdfs:domain xrdsim:MechanismContribution ;
+    skos:definition "Links a contribution to what fixes its value without being a variable cause in the data-generating process: the space group (multiplicity), the observed position (Lorentz factor), the lattice (cell volume), the atomic sites (static |F|^2)."@en .
+
+xrdsim:hasExtinctionRule a owl:ObjectProperty ;
+    rdfs:label "has extinction rule"@en ;
+    rdfs:domain xrdsim:SpaceGroup ;
+    rdfs:range xrdsim:ExtinctionRule ;
+    skos:definition "Associates a space group with an extinction rule that determines which reflections are systematically absent."@en .
+
+xrdsim:hasMechanism a owl:ObjectProperty ;
+    rdfs:label "has mechanism"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:MechanismContribution ;
+    skos:definition "Links a reflection to one mechanism contribution that shapes it."@en .
+
+xrdsim:hasMillerIndices a owl:ObjectProperty ;
+    rdfs:label "has Miller indices"@en ;
+    rdfs:domain xrdsim:DiffractionPeak ;
+    rdfs:range xrdsim:MillerIndices .
+
+xrdsim:hasPhase a owl:ObjectProperty ;
+    rdfs:label "has phase"@en ;
+    rdfs:domain xrdsim:PowderSpecimen ;
+    rdfs:range xrdsim:CrystallinePhase ;
+    skos:definition "Relates a specimen to a crystalline phase present within it."@en .
+
+xrdsim:hasSpaceGroup a owl:ObjectProperty ;
+    rdfs:label "has space group"@en ;
+    rdfs:range xrdsim:SpaceGroup .
+
+xrdsim:hasSphericalHarmonicsCoefficient a owl:ObjectProperty ;
+    rdfs:label "has spherical-harmonics coefficient"@en ;
+    rdfs:domain xrdsim:SphericalHarmonicsTexture ;
+    rdfs:range xrdsim:SphericalHarmonicsCoefficient .
+
+xrdsim:intrinsicFaultProbability a owl:DatatypeProperty ;
+    rdfs:label "intrinsic fault probability (alpha)"@en ;
+    rdfs:domain xrdsim:StackingFaults ;
+    rdfs:range xsd:double .
+
+xrdsim:marchDollaseR a owl:DatatypeProperty ;
+    rdfs:label "March-Dollase r parameter"@en ;
+    rdfs:domain xrdsim:PreferredOrientation ;
+    rdfs:range xsd:double ;
+    skos:definition "March-Dollase ratio: r < 1 = platy habit (enhanced basal), r > 1 = acicular habit, r = 1 = random."@en .
+
+xrdsim:mixingParameter a owl:DatatypeProperty ;
+    rdfs:label "mixing parameter (eta)"@en ;
+    rdfs:range xsd:double ;
+    skos:definition "The Lorentzian fraction in a pseudo-Voigt or Thompson-Cox-Hastings profile (0 = pure Gaussian, 1 = pure Lorentzian)."@en .
+
+xrdsim:ofPhase a owl:ObjectProperty ;
+    rdfs:label "of phase"@en ;
+    rdfs:domain xrdsim:PhaseFraction ;
+    rdfs:range xrdsim:CrystallinePhase ;
+    skos:definition "Links a phase fraction measurement to the specific crystalline phase it quantifies."@en .
+
+xrdsim:producedFrom a owl:ObjectProperty ;
+    rdfs:label "produced from"@en ;
+    rdfs:domain xrdsim:PowderDiffractionPattern ;
+    rdfs:range xrdsim:PowderSpecimen .
+
+xrdsim:producesBackground a owl:ObjectProperty ;
+    rdfs:label "produces background"@en ;
+    rdfs:range xrdsim:BackgroundSignal ;
+    skos:definition "Links a specimen or instrument quality to a background signal it produces (replaces producesDeviation for background, v0.3 edit X5)."@en .
+
+xrdsim:producesProfileShape a owl:ObjectProperty ;
+    rdfs:label "produces profile shape"@en ;
+    rdfs:domain xrdsim:PeakBroadening ;
+    rdfs:range xrdsim:PeakProfileFunction ;
+    skos:definition "Links a broadening mechanism to the peak profile shape it inherently produces."@en .
+
+xrdsim:setsNoiseLevelOf a owl:ObjectProperty ;
+    rdfs:label "sets noise level of"@en ;
+    rdfs:range xrdsim:StatisticalNoise ;
+    skos:definition "Links an exposure or scale quality to the noise process whose level it sets (replaces producesDeviation for noise, v0.3 edit X5)."@en .
+
+xrdsim:AmorphousHump a owl:Class ;
+    rdfs:label "Amorphous Hump"@en ;
+    rdfs:subClassOf xrdsim:BackgroundSignal ;
+    skos:definition "A broad intensity feature in the background caused by amorphous (non-crystalline) material in the specimen."@en .
+
+xrdsim:AnisotropicStrain a owl:Class ;
+    rdfs:label "Anisotropic Strain"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:StrainBroadening ],
+        obo:BFO_0000019 ;
+    skos:definition "hkl-dependent variation in lattice strain caused by elastic anisotropy of the crystallites. Different reflections from the same phase show different peak shifts and broadening. Modeled by the Popa-Balzar or Stephens approach."@en .
+
+xrdsim:AxialDivergence a owl:Class ;
+    rdfs:label "Axial Divergence"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:AxialDivergenceAsymmetry ],
+        obo:BFO_0000019 ;
+    skos:definition "The angular spread of the X-ray beam in the axial (equatorial) direction, controlled by Soller slits. Causes low-angle asymmetry via the Finger-Cox-Jephcoat effect."@en .
+
+xrdsim:AxialDivergenceAsymmetry a owl:Class ;
+    rdfs:label "Axial Divergence Asymmetry"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByInstrument ;
+            owl:someValuesFrom xrdsim:AxialDivergence ],
+        xrdsim:AsymmetryEffect ;
+    skos:definition "Low-angle peak asymmetry (tail toward lower 2-theta) caused by axial divergence of the X-ray beam, most pronounced at 2-theta < 30 deg and > 150 deg. Modeled by the Finger-Cox-Jephcoat correction."@en .
+
+xrdsim:BodyCentering a xrdsim:CenteringType ;
+    rdfs:label "Body-Centered (I)"@en ;
+    skos:definition "Centering translation (1/2, 1/2, 1/2). General absence condition: h + k + l = odd are absent."@en .
+
+xrdsim:CagliotiRelation a owl:Class ;
+    rdfs:label "Caglioti Relation"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:InstrumentResponseFunction ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:FWHM ],
+        xrdsim:GoverningLaw ;
+    skos:definition "Angular dependence of instrumental peak width. In the GSAS-II convention used throughout this ontology, U*tan^2(theta) + V*tan(theta) + W is the Gaussian VARIANCE sigma^2 (centideg^2), not FWHM^2 (FWHM_G = sqrt(8 ln 2 sigma^2)); the Lorentzian FWHM is X/cos(theta) + Y*tan(theta) (centideg). See GSASIICWInstrumentProfile."@en .
+
+xrdsim:CountingNoise a owl:Class ;
+    rdfs:label "Counting Noise"@en ;
+    rdfs:subClassOf xrdsim:StatisticalNoise ;
+    skos:altLabel "Poisson Noise"@en,
+        "Shot Noise"@en ;
+    skos:definition "Poisson-distributed noise from the stochastic nature of X-ray photon detection. The variance at each point equals the expected count: Var(I) = I. Signal-to-noise ratio improves as sqrt(counts), so longer counting times or higher beam intensity reduce relative noise. In simulation, controlled by the scale factor."@en .
+
+xrdsim:DebyeWallerEffect a owl:Class ;
+    rdfs:label "Debye-Waller Effect"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:SinSqThetaOverLambdaSqDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:AtomicDisplacementParameter ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xrdsim:AtomicDisplacementParameter ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:IntensityModification ;
+    skos:definition "Progressive intensity reduction with increasing scattering angle due to atomic thermal vibrations. Intensity scales as exp(-2*B*sin^2(theta)/lambda^2) = exp(-U_iso*q^2); exp(-B*sin^2(theta)/lambda^2) is the factor on the amplitude F."@en .
+
+xrdsim:DebyeWallerRelation a owl:Class ;
+    rdfs:label "Debye-Waller Temperature Factor"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:AtomicDisplacementParameter ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:PeakIntensity ],
+        xrdsim:GoverningLaw ;
+    skos:definition "T(theta) = exp(-2*B*sin^2(theta)/lambda^2), where B = 8*pi^2*<u^2> is the isotropic displacement parameter. Describes the attenuation of diffracted intensity at high scattering angles due to atomic thermal vibrations. The Wilson plot (ln(I_obs/I_calc) vs sin^2(theta)/lambda^2) yields B from the slope = -2B."@en .
+
+xrdsim:FaceCenteringAll a xrdsim:CenteringType ;
+    rdfs:label "All-Face-Centered (F)"@en ;
+    skos:definition "Centering translations (0,1/2,1/2), (1/2,0,1/2), (1/2,1/2,0). General absence condition: h, k, l must be all odd or all even; reflections with mixed parity are absent."@en .
+
+xrdsim:FluorescenceBackground a owl:Class ;
+    rdfs:label "Fluorescence Background"@en ;
+    rdfs:comment "Angular dependence: fluorescence radiation is emitted isotropically and produces an approximately angle-independent (flat) elevated background across the entire 2-theta range. The intensity depends on the mass fraction of the fluorescent element and the ratio of incident photon energy to the absorption edge energy."@en ;
+    rdfs:subClassOf xrdsim:BackgroundSignal ;
+    skos:definition "Elevated, approximately angle-independent background arising when the incident X-ray energy exceeds the absorption edge of an element in the specimen, causing it to emit characteristic fluorescence radiation (e.g., Cu K-alpha on Fe-containing samples). Mitigated by using a different anode, a crystal monochromator on the diffracted beam, or an energy-discriminating detector."@en .
+
+xrdsim:GaussianQuadratureRule a xrdsim:BroadeningCombinationRule ;
+    rdfs:label "Gaussian Quadrature Sum"@en ;
+    skos:definition "For Gaussian profiles, FWHM_total^2 = FWHM_1^2 + FWHM_2^2. Applies when combining multiple Gaussian contributions (strain + instrumental)."@en .
+
+xrdsim:GeneralExtinctionRule a owl:Class ;
+    rdfs:label "General Extinction Rule"@en ;
+    rdfs:subClassOf xrdsim:ExtinctionRule ;
+    skos:definition "Extinction rule from lattice centering, applying to all (hkl) reflections."@en .
+
+xrdsim:GlidePlaneExtinction a owl:Class ;
+    rdfs:label "Glide Plane Extinction"@en ;
+    rdfs:subClassOf xrdsim:SpecialExtinctionRule ;
+    skos:definition "Extinctions from glide planes, affecting zonal reflections. E.g., c-glide perpendicular to b: h0l with l=odd absent; n-glide perpendicular to c: hk0 with h+k=odd absent; d-glide: hk0 with h+k != 4n absent."@en .
+
+xrdsim:Hexagonal a owl:Class ;
+    rdfs:label "Hexagonal"@en ;
+    rdfs:comment "d-spacing formula: 1/d^2 = (4/3)*(h^2 + hk + k^2)/a^2 + l^2/c^2"@en ;
+    rdfs:subClassOf xrdsim:CrystalSystem ;
+    skos:definition "Crystal system with a = b != c and alpha = beta = 90 deg, gamma = 120 deg."@en ;
+    xrdsim:metricConstraint "a=b!=c; alpha=beta=90; gamma=120" ;
+    xrdsim:numberOfFreeAngleParameters 0 ;
+    xrdsim:numberOfFreeLengthParameters 2 .
+
+xrdsim:IdealPattern a owl:Class ;
+    rdfs:label "Ideal (Reference) Diffraction Pattern"@en ;
+    rdfs:subClassOf xrdsim:PowderDiffractionPattern ;
+    skos:definition "A theoretical powder diffraction pattern computed from the crystal structure alone — no microstructural perturbations, no instrumental broadening. Serves as the baseline against which deviations are defined."@en .
+
+xrdsim:IntergranularStress a owl:Class ;
+    rdfs:label "Type II Intergranular Stress"@en ;
+    rdfs:seeAlso mds:IntergranularResidualStress ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:HKLDependentPeakShift ],
+        xrdsim:ResidualStress ;
+    skos:definition "Grain-to-grain variations in stress due to elastic and plastic anisotropy. Produces hkl-dependent peak shifts."@en .
+
+xrdsim:LorentzianLinearRule a xrdsim:BroadeningCombinationRule ;
+    rdfs:label "Lorentzian Linear Sum"@en ;
+    skos:definition "For Lorentzian profiles, FWHM_total = FWHM_1 + FWHM_2. Applies when combining multiple Lorentzian contributions (size + fault)."@en .
+
+xrdsim:MicrostrainProfileShape a owl:Class ;
+    rdfs:label "Microstrain Profile Shape"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Lorentzian fraction of the microstrain-broadening profile (GSAS-II Mustrain LGmix). Phenomenological: physically it reflects the form of the strain distribution."@en .
+
+xrdsim:MissingPeak a owl:Class ;
+    rdfs:label "Missing Peak"@en ;
+    rdfs:subClassOf xrdsim:PeakDeviation ;
+    skos:definition "A reflection predicted by the crystal structure that is absent or too weak to detect in the observed pattern."@en .
+
+xrdsim:Monoclinic a owl:Class ;
+    rdfs:label "Monoclinic"@en ;
+    rdfs:comment "d-spacing formula: 1/d^2 = (1/sin^2(beta)) * (h^2/a^2 + k^2*sin^2(beta)/b^2 + l^2/c^2 - 2*h*l*cos(beta)/(a*c))"@en ;
+    rdfs:subClassOf xrdsim:CrystalSystem ;
+    skos:definition "Crystal system with a != b != c, alpha = gamma = 90 deg, beta != 90 deg."@en ;
+    xrdsim:metricConstraint "a!=b!=c; alpha=gamma=90; beta!=90" ;
+    xrdsim:numberOfFreeAngleParameters 1 ;
+    xrdsim:numberOfFreeLengthParameters 3 .
+
+xrdsim:ObservedPeak a owl:Class ;
+    rdfs:label "Observed Peak"@en ;
+    rdfs:subClassOf obo:BFO_0000141 ;
+    skos:definition "A local maximum of the noise-free Bragg profile, as a person or a model sees it: the sum of every reflection line's profile (GSAS-II's FCJ pseudo-Voigt) over the whole measured range, without GSAS-II's numerical cut-off of each line at 50 FWHM below / 75 above its position, so its maxima are those of the line shapes and do not depend on a grid; maxima with prominence above 1e-6 of the pattern maximum, or a range end where the profile still rises. It is made of one or more reflection lines (overlapping or coincident reflections, both lines of a K-alpha doublet); its apparent position, height and width are read off that profile. Each observed peak also states its prominence (how deep the profile dips between it and a higher neighbour) and whether that dip is resolvable above the counting noise. The stored pattern is GSAS-II's own model, with the cut-off; where a weak peak sits on the cut tails of strong lines, it lies up to ~15 % below the apparent height (measured: 14 % in lab ZrO2 with small crystallites)."@en .
+
+xrdsim:OxygenNonstoichiometry a owl:Class ;
+    rdfs:label "Oxygen Non-stoichiometry"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "delta in MO(2-delta): oxygen vacancies per formula unit. Expands the lattice (chemical expansion) and lowers oxygen-site occupancy."@en .
+
+xrdsim:PeakComponent a owl:Class ;
+    rdfs:label "Peak Component"@en ;
+    rdfs:subClassOf obo:BFO_0000141 ;
+    skos:definition "One emission line of one reflection, as a part of an observed peak, with its share of the observed peak's integrated counts."@en .
+
+xrdsim:PeakPosition2Theta a owl:Class ;
+    rdfs:label "Peak Position (2-theta)"@en ;
+    rdfs:seeAlso mds:PeakPosition2Theta ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minExclusive 0e+00 ] [ xsd:maxExclusive 1.8e+02 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "The scattering angle 2-theta at the centroid or maximum of a diffraction peak."@en .
+
+xrdsim:ResidualHydrostaticStrain a owl:Class ;
+    rdfs:label "Residual Hydrostatic Strain"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Uniform fractional change of all lattice lengths not explained by the modelled causes (temperature, composition). Its peak signature (tan theta) is the same as thermal expansion's."@en .
+
+xrdsim:ScrewAxisExtinction a owl:Class ;
+    rdfs:label "Screw Axis Extinction"@en ;
+    rdfs:subClassOf xrdsim:SpecialExtinctionRule ;
+    skos:definition "Extinctions from screw axes, affecting axial reflections (h00, 0k0, 00l). E.g., 2_1 along c: 00l with l=odd are absent; 4_1 along c: 00l with l != 4n are absent; 6_3 along c: 00l with l != 3n are absent."@en .
+
+xrdsim:Sin2ThetaDependence a xrdsim:AngularDependence ;
+    rdfs:label "sin(2theta) Dependence"@en ;
+    skos:definition "delta(2theta) ~ -sin(2theta)/(2*mu_eff*R). Characteristic of specimen transparency shift in Bragg-Brentano geometry with low-absorption specimens."@en .
+
+xrdsim:SiteOccupancyEffect a owl:Class ;
+    rdfs:label "Site Occupancy Disorder Effect"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:SiteOccupancy ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xrdsim:SiteOccupancy ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:IntensityModification ;
+    skos:definition "Change in structure factor amplitude caused by partial occupancy or mixed-site occupancy at one or more atomic positions."@en .
+
+xrdsim:SizeProfileShape a owl:Class ;
+    rdfs:label "Size Profile Shape"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Lorentzian fraction of the size-broadening profile (GSAS-II Size LGmix). Phenomenological: physically it reflects the breadth and form of the crystallite-size distribution."@en .
+
+xrdsim:SpecialExtinctionRule a owl:Class ;
+    rdfs:label "Special Extinction Rule"@en ;
+    rdfs:subClassOf xrdsim:ExtinctionRule ;
+    skos:definition "Extinction rule from glide planes or screw axes, applying only to specific subsets of reflections (e.g. 0kl, h00, hh0)."@en .
+
+xrdsim:SpecimenTransparencyShift a owl:Class ;
+    rdfs:label "Specimen Transparency Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:Sin2ThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:LinearAbsorptionCoefficient ],
+        xrdsim:PeakShift ;
+    skos:definition "Peak shift caused by X-ray beam penetration into a low-absorption specimen, effectively displacing the diffracting volume below the specimen surface."@en .
+
+xrdsim:StackingFaultAsymmetry a owl:Class ;
+    rdfs:label "Stacking Fault Asymmetry"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:HKLDependentVariation ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:StackingFaults ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xrdsim:StackingFaults ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:AsymmetryEffect ;
+    skos:definition "hkl-dependent peak asymmetry caused by planar stacking faults (Warren model). Intrinsic faults produce tails on one side, extrinsic faults on the other, depending on the parity of h+k+l."@en .
+
+xrdsim:TextureEffect a owl:Class ;
+    rdfs:label "Texture (Preferred Orientation) Effect"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:HKLDependentVariation ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:PreferredOrientation ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xrdsim:PreferredOrientation ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:IntensityModification ;
+    skos:definition "Systematic intensity enhancement or reduction caused by non-random crystallite orientation distribution. Reflections whose planes are preferentially aligned with the specimen surface are enhanced; others are suppressed."@en .
+
+xrdsim:ThermalExpansionShift a owl:Class ;
+    rdfs:label "Thermal Expansion Peak Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:TanThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom cco:ont00000441 ],
+        xrdsim:PeakShift ;
+    skos:definition "Peak shift caused by thermal expansion or contraction of the lattice relative to the reference temperature."@en .
+
+xrdsim:UnitCell a owl:Class ;
+    rdfs:label "Unit Cell"@en ;
+    rdfs:seeAlso mds:UnitCell ;
+    rdfs:subClassOf obo:BFO_0000040 ;
+    skos:definition "The smallest repeating unit of a crystal structure, defined by lattice parameters and atomic basis."@en .
+
+xrdsim:VoigtConvolutionRule a xrdsim:BroadeningCombinationRule ;
+    rdfs:label "Voigt Convolution"@en ;
+    skos:definition "When combining Gaussian and Lorentzian contributions, the result is a Voigt profile. The Gaussian and Lorentzian components combine independently: FWHM_G_total^2 = sum(FWHM_G_i^2); FWHM_L_total = sum(FWHM_L_i). The total Voigt FWHM is then approximated by: FWHM_total ~ 0.5346*FWHM_L + sqrt(0.2166*FWHM_L^2 + FWHM_G^2) (Thompson-Cox-Hastings approximation)."@en .
+
+xrdsim:WilliamsonHallRelation a owl:Class ;
+    rdfs:label "Williamson-Hall Relation"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:CrystalliteSize ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:Microstrain ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:PeakBreadth ],
+        xrdsim:GoverningLaw ;
+    skos:definition "beta*cos(theta) = K*lambda/D + 4*epsilon*sin(theta). A linear plot method to separate size and strain broadening contributions."@en .
+
+xrdsim:ZeroPointError a owl:Class ;
+    rdfs:label "Zero-Point Error"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:ZeroPointShift ],
+        obo:BFO_0000019 ;
+    skos:definition "A constant 2-theta offset due to misalignment of the goniometer zero calibration."@en .
+
+xrdsim:causesMicrostrain a owl:ObjectProperty ;
+    rdfs:label "causes microstrain"@en ;
+    rdfs:domain obo:BFO_0000019 ;
+    rdfs:range xrdsim:Microstrain ;
+    skos:definition "Links a root-cause defect quantity (dislocation density, point defects) to the resulting microstrain."@en .
+
+xrdsim:inSpecimen a owl:ObjectProperty ;
+    rdfs:label "in specimen"@en ;
+    rdfs:domain xrdsim:PhaseFraction ;
+    rdfs:range xrdsim:PowderSpecimen ;
+    skos:definition "Links a phase fraction measurement to the specific specimen it belongs to."@en .
+
+xrdsim:AtomicScatteringFactor a owl:Class ;
+    rdfs:label "Atomic Scattering Factor"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:altLabel "Atomic Form Factor"@en ;
+    skos:definition "The element-specific, angle-dependent amplitude f(s) for X-ray scattering by a single atom, where s = sin(theta)/lambda. Parameterised by the Cromer-Mann 9-coefficient expansion: f(s) = sum_i(a_i * exp(-b_i * s^2)) + c. Tabulated values from International Tables Vol. C. The structure factor F(hkl) is a weighted sum of atomic scattering factors over all atoms in the unit cell."@en .
+
+xrdsim:CompositionalShift a owl:Class ;
+    rdfs:label "Compositional Peak Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:TanThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:SolidSolutionContent ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xrdsim:SolidSolutionContent ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:PeakShift ;
+    skos:definition "Peak shift caused by solid-solution alloying that changes the lattice parameter (Vegard's law). The shift is uniform across all reflections of that phase."@en .
+
+xrdsim:ConfoundingRelation a owl:Class ;
+    rdfs:label "Confounding Relation"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "Two causes whose effects on this pattern are nearly interchangeable: their estimates from the pattern are correlated at or above a stated threshold. Carries the correlation and the method that produced it."@en .
+
+xrdsim:CountingExposure a owl:Class ;
+    rdfs:label "Counting Exposure"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Expected counts at the strongest Bragg profile point: the product of beam intensity, counting time and detector efficiency that sets the Poisson noise level."@en .
+
+xrdsim:Cubic a owl:Class ;
+    rdfs:label "Cubic"@en ;
+    rdfs:comment "d-spacing formula: 1/d^2 = (h^2 + k^2 + l^2) / a^2"@en ;
+    rdfs:subClassOf xrdsim:CrystalSystem ;
+    skos:definition "Crystal system with a = b = c and alpha = beta = gamma = 90 deg."@en ;
+    xrdsim:metricConstraint "a=b=c; alpha=beta=gamma=90" ;
+    xrdsim:numberOfFreeAngleParameters 0 ;
+    xrdsim:numberOfFreeLengthParameters 1 .
+
+xrdsim:DetectorReadout a owl:Class ;
+    rdfs:label "Detector Readout Noise Level"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Standard deviation (counts) of the Gaussian, intensity-independent noise added by detector readout and dark current."@en .
+
+xrdsim:DiffractometerGeometry a owl:Class ;
+    rdfs:label "Diffractometer Geometry"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "The optical and mechanical configuration of the powder diffractometer."@en .
+
+xrdsim:InterplanarSpacing a owl:Class ;
+    rdfs:label "Interplanar Spacing (d-spacing)"@en ;
+    rdfs:seeAlso mds:InterplanarSpacing ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minExclusive 0e+00 ] ) ] ],
+        cco:ont00000738 ;
+    skos:definition "The perpendicular distance between adjacent parallel crystal planes (hkl)."@en .
+
+xrdsim:LinearAbsorptionCoefficient a owl:Class ;
+    rdfs:label "Linear Absorption Coefficient (mu)"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The linear X-ray absorption coefficient of the specimen material at the working wavelength (cm^-1). Low values cause transparency effects (shift, asymmetry); high values cause surface-only diffraction."@en .
+
+xrdsim:MacrostressShift a owl:Class ;
+    rdfs:label "Macrostress-Induced Peak Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:TanThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:MacroStress ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xrdsim:MacroStress ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:PeakShift ;
+    skos:definition "Uniform peak shift caused by Type I (macroscopic) residual stress that changes the average d-spacing. Tensile stress increases d, shifting peaks to lower 2-theta; compressive stress does the opposite."@en .
+
+xrdsim:PeakIntensity a owl:Class ;
+    rdfs:label "Peak Intensity"@en ;
+    rdfs:seeAlso mds:PeakIntensity ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The integrated or maximum intensity of a diffraction peak."@en .
+
+xrdsim:PositionSensitivity a owl:Class ;
+    rdfs:label "Position Sensitivity"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "Exact derivative dq/dp of a reflection's position with respect to one parameter p, at the simulated values. Zero derivatives are not written."@en .
+
+xrdsim:PrimitiveCentering a xrdsim:CenteringType ;
+    rdfs:label "Primitive (P)"@en ;
+    skos:definition "No centering translations. No general systematic absences — all (hkl) are potentially allowed."@en .
+
+xrdsim:SampleDisplacement a owl:Class ;
+    rdfs:label "Sample Displacement"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:SampleDisplacementShift ],
+        obo:BFO_0000019 ;
+    skos:definition "The offset of the specimen surface from the diffractometer axis, causing a cos(theta)-dependent systematic shift in peak positions."@en .
+
+xrdsim:SampleDisplacementShift a owl:Class ;
+    rdfs:label "Sample Displacement Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:CosThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByInstrument ;
+            owl:someValuesFrom xrdsim:SampleDisplacement ],
+        xrdsim:PeakShift ;
+    skos:definition "Systematic peak shift caused by the specimen surface being offset from the diffractometer axis. Shift ~ s*cos(theta)/R, where s = displacement, R = goniometer radius."@en .
+
+xrdsim:ScherrerEquation a owl:Class ;
+    rdfs:label "Scherrer Equation"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:CrystalliteSize ],
+        [ a owl:Restriction ;
+            owl:onProperty cco:ont00001808 ;
+            owl:someValuesFrom xrdsim:SizeBroadening ],
+        xrdsim:GoverningLaw ;
+    skos:definition "beta_size = K*lambda / (D*cos(theta)). Relates crystallite size D to the size-broadening contribution beta_size. K is a shape factor (~0.9 for spheres)."@en .
+
+xrdsim:SiteOccupancy a owl:Class ;
+    rdfs:label "Site Occupancy"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:SiteOccupancyEffect ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] [ xsd:maxInclusive 1e+00 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "The fractional occupancy of a crystallographic site (0 to 1). Values below 1 indicate vacancies or partial disorder and reduce the structure factor, lowering reflection intensities."@en .
+
+xrdsim:SizeBroadening a owl:Class ;
+    rdfs:label "Crystallite-Size Broadening"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:InverseCosThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:CrystalliteSize ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xrdsim:CrystalliteSize ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:PeakBroadening ;
+    skos:definition "Peak broadening inversely proportional to crystallite size (Scherrer equation: beta = K*lambda / (D*cos(theta))). The broadening has a 1/cos(theta) angular dependence; its Gaussian/Lorentzian shape is set by the model mix (GSAS-II LGmix; 1, i.e. Lorentzian, in the corrected corpus, v0.5)."@en .
+
+xrdsim:StrainBroadening a owl:Class ;
+    rdfs:label "Microstrain Broadening"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:TanThetaDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom xrdsim:Microstrain ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( xrdsim:Microstrain xrdsim:AnisotropicStrain ) ] ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:PeakBroadening ;
+    skos:definition "Peak broadening caused by non-uniform (inhomogeneous) lattice strain from dislocations, point defects, or compositional gradients. Has a tan(theta) angular dependence. Conventions differ: Williamson-Hall integral breadth beta = 4*epsilon*tan(theta); GSAS-II microstrain FWHM delta(2theta) = epsilon*tan(theta) with epsilon = mustrain*1e-6 (GSASIIIsotropicMicrostrainModel). Gaussian/Lorentzian shape is set by the model mix (GSAS-II LGmix)."@en .
+
+xrdsim:TwinFaults a owl:Class ;
+    rdfs:label "Twin Faults"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:FaultBroadening ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:PeakShift ],
+        obo:BFO_0000019 ;
+    skos:definition "Planar defects at twin boundaries that produce hkl-dependent peak broadening and shifts."@en .
+
+xrdsim:ZeroPointShift a owl:Class ;
+    rdfs:label "Zero-Point Shift"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:ConstantDependence ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByInstrument ;
+            owl:someValuesFrom xrdsim:ZeroPointError ],
+        xrdsim:PeakShift ;
+    skos:definition "A constant additive 2-theta offset applied to all peak positions, caused by misalignment of the zero-angle calibration."@en .
+
+xrdsim:AsymmetryEffect a owl:Class ;
+    rdfs:label "Peak Asymmetry Effect"@en ;
+    rdfs:subClassOf xrdsim:PeakDeviation ;
+    skos:definition "A deviation from symmetric peak shape, where the low-angle or high-angle tail of the peak is extended relative to the other side."@en .
+
+xrdsim:BackgroundModel a owl:Class ;
+    rdfs:label "Background Model"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "A mathematical function fitted to or prescribed for the non-Bragg background intensity in a powder diffraction pattern. The model may combine an analytical polynomial, Debye scattering terms for diffuse/amorphous contributions, and broad background peaks."@en .
+
+xrdsim:CombinationRule a owl:Class ;
+    rdfs:label "Combination Rule"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "How the contributions to one observable combine into its value."@en .
+
+xrdsim:DebyeScatteringTerm a owl:Class ;
+    rdfs:label "Debye Scattering Term"@en ;
+    rdfs:subClassOf xrdsim:BackgroundModel ;
+    skos:definition "A Debye scattering function I(Q) = A * sin(Q*R) / (Q*R) * exp(-U*Q^2) used to model diffuse scattering from amorphous or nanocrystalline material. Each term is parameterised by amplitude A, interatomic distance R, and displacement parameter U. Multiple terms can be summed to model complex amorphous scattering profiles."@en .
+
+xrdsim:ExtraPeak a owl:Class ;
+    rdfs:label "Extra Peak"@en ;
+    rdfs:subClassOf xrdsim:PeakDeviation ;
+    skos:definition "A peak present in the observed pattern that is not predicted by the primary phase structure. Caused by secondary phases, superlattice ordering, satellite reflections, or K-beta contamination."@en .
+
+xrdsim:FaultBroadening a owl:Class ;
+    rdfs:label "Stacking/Twin Fault Broadening"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue xrdsim:HKLDependentVariation ;
+            owl:onProperty xrdsim:hasAngularDependence ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:causedByFeature ;
+            owl:someValuesFrom [ a owl:Class ;
+                    owl:unionOf ( xrdsim:StackingFaults xrdsim:TwinFaults ) ] ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( xrdsim:StackingFaults xrdsim:TwinFaults ) ] ;
+            owl:onProperty xrdsim:causedByFeature ],
+        xrdsim:PeakBroadening ;
+    skos:definition "Peak broadening caused by planar defects (stacking faults, twin boundaries, antiphase boundaries) that interrupt the periodic stacking sequence. May be hkl-dependent and can produce asymmetric broadening."@en .
+
+xrdsim:HKLDependentVariation a xrdsim:AngularDependence ;
+    rdfs:label "hkl-Dependent Variation"@en ;
+    skos:definition "The deviation magnitude depends on the specific Miller indices, not just the Bragg angle. Diagnostic: points scatter off the Williamson-Hall line in a systematic, hkl-correlated manner. Causes: anisotropic microstrain (elastic anisotropy), stacking faults, intergranular (Type II) stress."@en .
+
+xrdsim:MacroStress a owl:Class ;
+    rdfs:label "Type I Macrostress"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:MacrostressShift ],
+        xrdsim:ResidualStress ;
+    skos:definition "Macroscopic residual stress uniform over many grains. Produces a uniform d-spacing change and hence a peak shift."@en .
+
+xrdsim:NoiseInducedUncertainty a owl:Class ;
+    rdfs:label "Noise-Induced Uncertainty"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "Expected standard uncertainty of one observable implied by the pattern's noise (Poisson + readout). It does not change the observable's value; it bounds how well the value can be recovered from the noisy pattern."@en .
+
+xrdsim:ResidualStress a owl:Class ;
+    rdfs:label "Residual Stress"@en ;
+    rdfs:seeAlso mds:ResidualStressState ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "Self-equilibrating internal stresses present in a material without external loading. Produces uniform peak shifts (Type I / macrostress) or anisotropic broadening (Type II intergranular, Type III microstress)."@en .
+
+xrdsim:SimulatedPattern a owl:Class ;
+    rdfs:label "Simulated Diffraction Pattern"@en ;
+    rdfs:subClassOf xrdsim:PowderDiffractionPattern ;
+    skos:definition "A powder diffraction pattern produced by computational simulation with specified microstructural and instrumental parameters."@en .
+
+xrdsim:SolidSolutionContent a owl:Class ;
+    rdfs:label "Solid Solution Content"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:CompositionalShift ],
+        obo:BFO_0000019 ;
+    skos:definition "The concentration of substitutional or interstitial solute in a phase. Shifts the lattice parameter via Vegard's law and hence shifts all peak positions of that phase."@en .
+
+xrdsim:SphericalHarmonicsCoefficient a owl:Class ;
+    rdfs:label "Spherical-Harmonics Coefficient"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "One coefficient C(L,N) of a spherical-harmonics texture (GSAS-II name C(L,N)); L = harmonicL, N = harmonicN, value = hasValue."@en .
+
+xrdsim:SphericalHarmonicsTexture a owl:Class ;
+    rdfs:label "Spherical-Harmonics Texture"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasSphericalHarmonicsCoefficient ;
+            owl:someValuesFrom xrdsim:SphericalHarmonicsCoefficient ],
+        xrdsim:PreferredOrientation ;
+    skos:definition "Preferred orientation described by symmetrized spherical harmonics of even order L up to sphericalHarmonicsOrder. With cylindrical sample symmetry the pole density of crystal direction h at sample angle psi is 1 + sum C(L,N) 4 pi/(2L+1) K_L^N(h) K_L^0(psi) (GSASIIstrMath.SHPOcal)."@en .
+
+xrdsim:StatisticalNoise a owl:Class ;
+    rdfs:label "Statistical Noise"@en ;
+    rdfs:subClassOf obo:BFO_0000015 ;
+    skos:definition "Random intensity fluctuations in a measured or simulated diffraction pattern arising from finite counting statistics or detector electronics. Noise determines the practical detection limit for weak peaks and the precision of extracted peak parameters."@en .
+
+xrdsim:causedByInstrument a owl:ObjectProperty ;
+    rdfs:label "caused by instrument"@en ;
+    rdfs:domain xrdsim:PeakDeviation ;
+    rdfs:subPropertyOf xrdsim:causedByFeature ;
+    skos:definition "Specialisation of causedByFeature for instrumental/experimental causes (sample displacement, zero-shift, axial divergence, IRF)."@en .
+
+xrdsim:BackgroundPeak a owl:Class ;
+    rdfs:label "Background Peak"@en ;
+    rdfs:subClassOf xrdsim:BackgroundModel ;
+    skos:definition "A broad pseudo-Voigt peak added to the background to model specific broad features such as amorphous humps or sample holder scatter. Parameterised by position, integrated intensity, Gaussian sigma, and Lorentzian gamma."@en .
+
+xrdsim:BroadeningCombinationRule a owl:Class ;
+    rdfs:label "Broadening Combination Rule"@en ;
+    rdfs:subClassOf xrdsim:CombinationRule,
+        cco:ont00000958 ;
+    skos:definition "The mathematical rule for combining broadening contributions from multiple sources into the total observed peak width."@en .
+
+xrdsim:Intervention a owl:Class ;
+    rdfs:label "Intervention"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "Specification of a do-operation in the simulation design: one node set to one value, everything not downstream of it held at its anchor pattern's draw."@en .
+
+xrdsim:MillerIndices a owl:Class ;
+    rdfs:label "Miller Indices (hkl)"@en ;
+    rdfs:seeAlso mds:MillerIndices ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "Crystallographic notation specifying the set of parallel lattice planes responsible for a reflection."@en .
+
+xrdsim:PeakBreadth a owl:Class ;
+    rdfs:label "Peak Breadth"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "A measure of the angular width of a diffraction peak, most commonly the full width at half maximum (FWHM) or integral breadth."@en .
+
+xrdsim:PolynomialBackground a owl:Class ;
+    rdfs:label "Polynomial Background"@en ;
+    rdfs:subClassOf xrdsim:BackgroundModel ;
+    skos:definition "Background modelled by a polynomial function (e.g., Chebyshev, cosine, Q^2 power series). Parameterised by the function type and N coefficients. The most common choice in Rietveld refinement is a shifted Chebyshev polynomial of the first kind."@en .
+
+xrdsim:BravaisLattice a owl:Class ;
+    rdfs:label "Bravais Lattice Type"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "One of the 14 Bravais lattices, classified by crystal system and centering type. The centering type determines which general reflections are systematically absent."@en .
+
+xrdsim:CrystalliteSize a owl:Class ;
+    rdfs:label "Crystallite Size"@en ;
+    rdfs:seeAlso mds:CrystalliteSize ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:SizeBroadening ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minExclusive 0e+00 ] ) ] ],
+        cco:ont00000738 ;
+    skos:definition "The volume-weighted or area-weighted mean size of coherently diffracting crystallographic domains. Finite size causes peak broadening via the Scherrer equation."@en .
+
+xrdsim:MechanismContribution a owl:Class ;
+    rdfs:label "Mechanism Contribution"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The contribution one mechanism makes to one observable property of one reflection: a shift of its position, a part of its width, or a factor of its integrated intensity. Each contribution names what caused or determined it and the observable(s) it contributes to."@en .
+
+xrdsim:TanThetaDependence a xrdsim:AngularDependence ;
+    rdfs:label "tan(theta) Dependence"@en ;
+    skos:definition "beta ~ 4*epsilon*tan(theta) for broadening; delta(2theta) ~ -2*(delta_d/d)*tan(theta) for shift from uniform d-spacing change. In a Williamson-Hall plot, strain broadening is the slope. Macrostress shift, compositional shift, and thermal expansion shift all produce delta_d/d = const, which maps through Bragg differentiation to a tan(theta) angular dependence of the 2-theta shift."@en .
+
+xrdsim:Wavelength a owl:Class ;
+    rdfs:label "X-Ray Wavelength"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The wavelength of the incident X-ray radiation. May include K-alpha-1, K-alpha-2, and K-beta components."@en .
+
+xrdsim:ExtinctionRule a owl:Class ;
+    rdfs:label "Extinction Rule"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "A rule specifying which reflections (hkl) have zero structure factor due to translational symmetry elements (lattice centering, glide planes, screw axes). Encoded as a condition on Miller indices."@en .
+
+xrdsim:IntensityFactorContribution a owl:Class ;
+    rdfs:label "Intensity Factor Contribution"@en ;
+    rdfs:subClassOf xrdsim:MechanismContribution ;
+    skos:definition "A multiplicative factor of a reflection's integrated intensity that belongs to the ideal intensity formula rather than being a deviation from it (multiplicity, Lorentz and polarization factors, cell volume, static structure factor, phase scale)."@en .
+
+xrdsim:PeakProfileFunction a owl:Class ;
+    rdfs:label "Peak Profile Function"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "A mathematical function describing the shape of a diffraction peak. The choice of profile function reflects the physical broadening mechanisms present."@en .
+
+xrdsim:AngularDependence a owl:Class ;
+    rdfs:label "Angular Dependence Type"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "Classification of how a peak deviation quantity varies with the Bragg angle theta. The angular dependence is the primary diagnostic for separating broadening and shift contributions in powder diffraction."@en .
+
+xrdsim:AtomicDisplacementParameter a owl:Class ;
+    rdfs:label "Atomic Displacement Parameter"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:DebyeWallerEffect ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:altLabel "B-factor"@en,
+        "Debye-Waller Factor"@en ;
+    skos:definition "A parameter quantifying the mean-square displacement of atoms from their equilibrium lattice positions due to thermal vibration. Larger values reduce peak intensities, especially at high scattering angles: I ~ exp(-2*B*sin^2(theta)/lambda^2)."@en .
+
+xrdsim:CenteringType a owl:Class ;
+    rdfs:label "Lattice Centering Type"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "The translational centering operation of a Bravais lattice. Determines the general systematic absences."@en .
+
+xrdsim:InstrumentResponseFunction a owl:Class ;
+    rdfs:label "Instrument Response Function (IRF)"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "The angle-dependent instrumental profile function, encoding all broadening contributions from source, optics, and detector. Parameterised by Caglioti coefficients: Gaussian variance sigma^2 = U*tan^2(theta) + V*tan(theta) + W (GSAS-II, centideg^2) and Lorentzian FWHM = X/cos(theta) + Y*tan(theta)."@en .
+
+xrdsim:IntensityModification a owl:Class ;
+    rdfs:label "Intensity Modification"@en ;
+    rdfs:subClassOf xrdsim:PeakDeviation ;
+    skos:definition "A change in the observed peak intensity relative to the ideal value, not attributable to peak overlap. Caused by preferred orientation, absorption, thermal motion, site disorder, or extinction."@en .
+
+xrdsim:Microstrain a owl:Class ;
+    rdfs:label "Lattice Microstrain"@en ;
+    rdfs:seeAlso mds:Microstrain ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:StrainBroadening ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "Root-mean-square fluctuation of interplanar spacings about their mean value, caused by dislocations, point defects, or compositional inhomogeneity. Produces Gaussian-type peak broadening with tan(theta) dependence."@en .
+
+xrdsim:PeakObservable a owl:Class ;
+    rdfs:label "Peak Observable"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "One observable property of one reflection, as computed by the simulator: position, Gaussian width, Lorentzian width or integrated intensity. Each is a collider: its value is its combination rule applied to the contributions that point to it."@en .
+
+xrdsim:PreferredOrientation a owl:Class ;
+    rdfs:label "Preferred Orientation"@en ;
+    rdfs:seeAlso mds:CrystallographicTexture ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:TextureEffect ],
+        obo:BFO_0000019 ;
+    skos:altLabel "Crystallographic Texture"@en ;
+    skos:definition "A non-random distribution of crystallite orientations in the specimen. Modifies relative peak intensities. Common models: March-Dollase (single preferred axis) and spherical harmonics (general ODF)."@en .
+
+xrdsim:AtomicSite a owl:Class ;
+    rdfs:label "Atomic Site"@en ;
+    rdfs:subClassOf obo:BFO_0000040 ;
+    skos:definition "A crystallographic site within the unit cell defined by its Wyckoff position and occupied by one or more atomic species."@en .
+
+xrdsim:BackgroundSignal a owl:Class ;
+    rdfs:label "Background Signal"@en ;
+    rdfs:subClassOf obo:BFO_0000141 ;
+    skos:definition "The non-Bragg intensity contribution underlying the diffraction pattern, arising from amorphous content, thermal diffuse scattering, air scatter, fluorescence, or other sources."@en .
+
+xrdsim:LatticeParameter a owl:Class ;
+    rdfs:label "Lattice Parameter"@en ;
+    rdfs:seeAlso mds:LatticeParameter ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minExclusive 0e+00 ] ) ] ],
+        obo:BFO_0000019 .
+
+xrdsim:PeakBroadening a owl:Class ;
+    rdfs:label "Peak Broadening"@en ;
+    rdfs:subClassOf xrdsim:PeakDeviation ;
+    skos:definition "An increase in peak width beyond the ideal delta-function, arising from finite crystallite size, lattice strain, stacking faults, instrumental optics, or their combination."@en .
+
+xrdsim:PhaseFraction a owl:Class ;
+    rdfs:label "Phase Fraction"@en ;
+    rdfs:seeAlso mds:PhaseFraction ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass xrdsim:CrystallinePhase ;
+            owl:onProperty xrdsim:ofPhase ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass xrdsim:PowderSpecimen ;
+            owl:onProperty xrdsim:inSpecimen ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasValue ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] [ xsd:maxInclusive 1e+00 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "The volumetric or weight proportion of a crystalline phase in a multi-phase specimen. Controls relative peak intensities between phases. Used as a reified ternary: a PhaseFraction instance links a specific phase to a specific specimen with a numeric value."@en .
+
+xrdsim:PowderSpecimen a owl:Class ;
+    rdfs:label "Powder Specimen"@en ;
+    rdfs:comment "Physical constraint: the sum of all crystalline phase fractions plus the amorphous fraction must equal 1.0: sum(w_i) + w_amorphous = 1. This is enforced in quantitative Rietveld analysis and should be checked in any KG instance."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasPhase ;
+            owl:someValuesFrom xrdsim:CrystallinePhase ],
+        cco:ont00000995 ;
+    skos:definition "A polycrystalline powder sample composed of one or more crystalline phases and possibly an amorphous fraction, used as input to a powder diffraction measurement or simulation."@en .
+
+xrdsim:StackingFaults a owl:Class ;
+    rdfs:label "Stacking Faults"@en ;
+    rdfs:comment "hkl selectivity in FCC structures (Warren 1969): Reflections with h-k = 3n (e.g. 111, 222, 220, 311 but NOT 200, 400) are unaffected by intrinsic stacking faults. Reflections with h-k != 3n show asymmetric broadening, with the direction of asymmetry depending on the sign of (h-k) mod 3 and the fault type (intrinsic vs extrinsic). This hkl selectivity is the primary diagnostic for distinguishing stacking fault effects from isotropic strain broadening."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:FaultBroadening ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:producesDeviation ;
+            owl:someValuesFrom xrdsim:StackingFaultAsymmetry ],
+        [ a owl:Restriction ;
+            owl:onProperty xrdsim:intrinsicFaultProbability ;
+            owl:someValuesFrom [ a rdfs:Datatype ;
+                    owl:onDatatype xsd:double ;
+                    owl:withRestrictions ( [ xsd:minInclusive 0e+00 ] [ xsd:maxInclusive 1e+00 ] ) ] ],
+        obo:BFO_0000019 ;
+    skos:definition "Planar defects representing errors in the stacking sequence of close-packed planes. Cause hkl-dependent broadening and asymmetry (Warren model)."@en .
+
+xrdsim:SpaceGroup a owl:Class ;
+    rdfs:label "Space Group"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty xrdsim:hasExtinctionRule ;
+            owl:someValuesFrom xrdsim:ExtinctionRule ],
+        [ a owl:Restriction ;
+            owl:onClass xrdsim:CrystalSystem ;
+            owl:onProperty xrdsim:belongsToCrystalSystem ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        cco:ont00000958 ;
+    skos:definition "One of the 230 crystallographic space groups specifying the full symmetry of a crystal structure, including point-group and translational symmetry elements. Determines the systematic extinction rules."@en .
+
+xrdsim:CrystalSystem a owl:Class ;
+    rdfs:label "Crystal System"@en ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "One of the seven categories classifying unit cells by their axial lengths and interaxial angles."@en .
+
+xrdsim:hasValue a owl:DatatypeProperty ;
+    rdfs:label "has value"@en ;
+    skos:definition "Numeric value of a quality, in the unit given by hasUnit."@en .
+
+xrdsim:PeakDeviation a owl:Class ;
+    rdfs:label "Peak Deviation"@en ;
+    rdfs:subClassOf obo:BFO_0000019,
+        xrdsim:MechanismContribution ;
+    skos:definition "Any measurable departure of a diffraction peak from its ideal (reference) state. Subclasses specialise by the type of departure: shift, broadening, intensity change, asymmetry, or extra/missing peak."@en .
+
+xrdsim:CrystalStructure a owl:Class ;
+    rdfs:label "Crystal Structure"@en ;
+    rdfs:seeAlso mds:CrystalStructure ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    skos:definition "A quality describing the arrangement of atoms within the unit cell of a crystalline phase."@en .
+
+xrdsim:CrystallinePhase a owl:Class ;
+    rdfs:label "Crystalline Phase"@en ;
+    rdfs:seeAlso mds:CrystallinePhase ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass xrdsim:SpaceGroup ;
+            owl:onProperty xrdsim:hasSpaceGroup ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000171 ;
+            owl:someValuesFrom xrdsim:UnitCell ],
+        obo:BFO_0000040 ;
+    skos:definition "A distinct solid phase characterised by a specific crystal structure and composition."@en .
+
+xrdsim:DiagnosticPattern a owl:Class ;
+    rdfs:label "Diagnostic Pattern"@en ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "A formalised inference rule that maps observable peak deviation characteristics to their probable physical cause. Used by crystallographers for pattern interpretation and encoded here for machine reasoning."@en .
+
+xrdsim:hasAngularDependence a owl:ObjectProperty ;
+    rdfs:label "has angular dependence"@en ;
+    rdfs:domain xrdsim:PeakDeviation ;
+    rdfs:range xrdsim:AngularDependence .
+
+xrdsim:producesDeviation a owl:ObjectProperty ;
+    rdfs:label "produces deviation"@en ;
+    owl:inverseOf xrdsim:causedByFeature ;
+    skos:definition "Links a microstructural or instrumental feature to the peak deviation(s) it causes. Inverse of causedByFeature."@en .
+
+xrdsim:SimulationSettings a owl:Class ;
+    rdfs:label "Simulation Settings"@en ;
+    rdfs:subClassOf cco:ont00000958 .
+
+xrdsim:PeakShift a owl:Class ;
+    rdfs:label "Peak Shift"@en ;
+    rdfs:subClassOf xrdsim:PeakDeviation ;
+    skos:definition "A displacement of the observed 2-theta peak position relative to the expected (ideal) position. Positive = shift to higher angles."@en .
+
+xrdsim:PowderDiffractionPattern a owl:Class ;
+    rdfs:label "Powder Diffraction Pattern"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass xrdsim:PowderSpecimen ;
+            owl:onProperty xrdsim:producedFrom ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        cco:ont00000958 ;
+    skos:definition "A 1-D intensity-vs-2-theta profile from a powder diffraction measurement or simulation. Serves as the top-level entity in a causal KG: it aggregates reflections, background, and the specimen that produced it."@en .
+
+xrdsim:DiffractionPeak a owl:Class ;
+    rdfs:label "Diffraction Peak"@en ;
+    rdfs:seeAlso mds:DiffractionPeak ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass xrdsim:CrystallinePhase ;
+            owl:onProperty xrdsim:belongsToPhase ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass xrdsim:MillerIndices ;
+            owl:onProperty xrdsim:hasMillerIndices ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        obo:BFO_0000141 ;
+    skos:definition "A feature in the diffraction pattern corresponding to constructive interference from a set of crystal planes (hkl). Carries qualities such as position, intensity, breadth, and shape."@en .
+
+xrdsim:causedByFeature a owl:ObjectProperty ;
+    rdfs:label "caused by feature"@en ;
+    rdfs:domain xrdsim:PeakDeviation ;
+    rdfs:range obo:BFO_0000020 ;
+    rdfs:subPropertyOf xrdsim:causedBy ;
+    skos:definition "Links a peak deviation (shift, broadening, intensity change, asymmetry) to the microstructural or instrumental feature that produced it."@en .
+
+xrdsim:GoverningLaw a owl:Class ;
+    rdfs:label "Governing Law"@en ;
+    rdfs:seeAlso mds:GoverningLaw ;
+    rdfs:subClassOf cco:ont00000958 ;
+    skos:definition "An information content entity representing a physical or empirical law that prescribes a quantitative relationship between measurable quantities. Computation is performed externally; this entity records which relationship applies."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( xrdsim:PhaseFractionEffect xrdsim:MultiplicityFactor xrdsim:CellVolumeFactor xrdsim:LorentzFactorEffect xrdsim:PolarizationEffect xrdsim:StaticStructureFactor ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( xrdsim:OxygenNonstoichiometry xrdsim:ResidualHydrostaticStrain xrdsim:SpecimenTransparency xrdsim:BeamPolarization xrdsim:CountingExposure xrdsim:DetectorReadout xrdsim:SizeProfileShape xrdsim:MicrostrainProfileShape ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( xrdsim:ChemicalExpansionShift xrdsim:HydrostaticStrainShift xrdsim:InterventionShift xrdsim:MacrostressShift xrdsim:CompositionalShift xrdsim:ThermalExpansionShift xrdsim:SampleDisplacementShift xrdsim:ZeroPointShift xrdsim:SpecimenTransparencyShift ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( xrdsim:PeakPositionObservable xrdsim:GaussianWidthObservable xrdsim:LorentzianWidthObservable xrdsim:IntegratedIntensityObservable ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( xrdsim:Cubic xrdsim:Hexagonal xrdsim:Tetragonal xrdsim:Orthorhombic xrdsim:Monoclinic xrdsim:Trigonal xrdsim:Triclinic ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Statistical noise sources are mutually exclusive."@en ;
+    owl:members ( xrdsim:CountingNoise xrdsim:DetectorNoise ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( xrdsim:PrimitiveCentering xrdsim:BodyCentering xrdsim:FaceCenteringAll xrdsim:BaseCenteringC xrdsim:BaseCenteringA xrdsim:BaseCenteringB xrdsim:RhombohedralCentering ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( xrdsim:BraggsLaw xrdsim:VegardsLaw xrdsim:ThermalExpansionRelation xrdsim:ScherrerEquation xrdsim:WilliamsonHallRelation xrdsim:WarrenModel xrdsim:MarchDollaseModel xrdsim:CagliotiRelation xrdsim:DebyeWallerRelation ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Peak deviation types are mutually exclusive."@en ;
+    owl:members ( xrdsim:PeakShift xrdsim:PeakBroadening xrdsim:IntensityModification xrdsim:AsymmetryEffect xrdsim:ExtraPeak xrdsim:MissingPeak ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Peak shift causes are mutually exclusive."@en ;
+    owl:members ( xrdsim:MacrostressShift xrdsim:CompositionalShift xrdsim:ThermalExpansionShift xrdsim:SampleDisplacementShift xrdsim:ZeroPointShift xrdsim:SpecimenTransparencyShift ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Broadening source types are mutually exclusive (each source contributes independently)."@en ;
+    owl:members ( xrdsim:SizeBroadening xrdsim:StrainBroadening xrdsim:InstrumentalBroadening xrdsim:FaultBroadening ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Intensity modification causes are mutually exclusive."@en ;
+    owl:members ( xrdsim:TextureEffect xrdsim:AbsorptionEffect xrdsim:DebyeWallerEffect xrdsim:SiteOccupancyEffect xrdsim:ExtinctionEffect ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Asymmetry causes are mutually exclusive."@en ;
+    owl:members ( xrdsim:AxialDivergenceAsymmetry xrdsim:StackingFaultAsymmetry xrdsim:SpecimenTransparencyAsymmetry ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Extra peak types are mutually exclusive."@en ;
+    owl:members ( xrdsim:SecondaryPhasePeak xrdsim:SuperlatticePeak xrdsim:SatellitePeak ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Diffraction pattern provenance types are mutually exclusive."@en ;
+    owl:members ( xrdsim:SimulatedPattern xrdsim:ExperimentalPattern xrdsim:IdealPattern ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Residual stress types (Type I, II, III) are mutually exclusive."@en ;
+    owl:members ( xrdsim:MacroStress xrdsim:IntergranularStress xrdsim:MicroStress ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Diffractometer geometry types are mutually exclusive."@en ;
+    owl:members ( xrdsim:BraggBrentanoGeometry xrdsim:DebyeScherrerGeometry ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Physical sources of background signal are mutually exclusive."@en ;
+    owl:members ( xrdsim:AmorphousHump xrdsim:ThermalDiffuseScattering xrdsim:AirScatter xrdsim:FluorescenceBackground xrdsim:ComptonScattering xrdsim:SampleHolderScatter ) .
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Background model component types are mutually exclusive."@en ;
+    owl:members ( xrdsim:PolynomialBackground xrdsim:DebyeScatteringTerm xrdsim:BackgroundPeak ) .
+
