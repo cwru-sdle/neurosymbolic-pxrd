@@ -6,10 +6,6 @@ Official implementation for **"Automated Diffractometry Through Neuro–Symbolic
 
 This repository couples a position-preserving 1D ConvNeXt neural encoder with a fixed, differentiable symbolic decoder that transcribes the constant-wavelength transmission (`Type:PXC`) powder-diffraction equations of **GSAS-II** into PyTorch at double/single floating-point precision, grounded in an explicit causal powder-diffraction ontology (`ontology/xrd-sim.ttl`).
 
-- **Unified $2\theta$ Grid (`TTH_GRID`)**: Simulation, experimental azimuthal integration, neural encoding, and symbolic profile synthesis share one unresampled 2,000-bin grid over $3.0^\circ \le 2\theta \le 13.0^\circ$ ($0.005^\circ$ step; $\lambda = 18.39\text{ pm}$, $67.42\text{ keV}$).
-- **Physically Fixed Latent Space (`27` scalars + `3` phase scale fractions)**: The encoder maps each normalized 2,000-point diffractogram (using 16 regional $2\theta$ tokens) directly to lattice parameters, Lorentzian crystallite sizes, Gaussian microstrains, isotropic Debye–Waller parameters, cylindrical spherical-harmonic texture coefficients, zero shift, and phase fractions for three coexisting phases: hexagonal $\alpha\text{-Ti64}$, body-centered cubic $\beta\text{-Ti64}$, and face-centered cubic $\gamma\text{-(Fe–18Cr–12Ni)}$ (specimen container).
-- **Closed-Form Linear Scale & Background + Zero-Label Adaptation**: Overall scale (or decoupled non-negative three-phase scales with Schwarz Bayesian information criterion phase verification) and the 7-term Chebyshev background are solved in closed form by weighted least squares ($w_i = 1/\sigma_i^2$), enabling sim-to-real misfit decomposition (physics gap vs. parameter gap), label-free adaptation on experimental diffractograms via $R_{\text{wp}}$ alone, native $0.16\text{ s}$ ($6.25\text{ Hz}$) transient analysis, and $5\times$ faster Rietveld initialization.
-
 ---
 
 ## Repository Layout
@@ -58,15 +54,15 @@ All project paths are managed centrally in `src/paths.py` relative to the reposi
 │   ├── ablation_background.py             #   Supplementary Table 1 background-solving ablation
 │   ├── init_test.py                       #   Gradient Rietveld initialization benchmark (encoder vs. CIF)
 │   ├── analyze_beyond_reference.py        #   0.16 s (6.25 Hz) single-frame, rapid-quench & 3-cycle analysis
-│   ├── make_figures.py                    #   Generator for Figs. 2, 4–7, 10, and Supp. Fig. 1
-│   ├── fig_detector_geometry.py           #   Generator for Fig. 3 (planar detector geometry & solid angle)
-│   └── fig_beyond_reference.py            #   Generator for Figs. 8 & 9 (0.16 s quench & 3-cycle CCT)
+│   ├── make_figures.py                    #   Main publication figure generator
+│   ├── fig_detector_geometry.py           #   Planar detector geometry and pixel solid-angle figure
+│   └── fig_beyond_reference.py            #   Sub-second rapid-quench and three-cycle CCT figures
 └── checks/
     ├── check_rwp48.py                     #   Decoder vs. GSAS-II R_wp equivalence on synthetic corpus
     ├── check_sim_vs_decoder.py            #   Pointwise profile equivalence (decoder vs. GSAS-II)
     ├── check_kg_ontology.py               #   JSON-LD causal KG validation against ontology/xrd-sim.ttl
     ├── check_bkg_prior.py                 #   7-term Chebyshev background prior coverage check
-    └── dec_vs_gsas2_refined.py            #   Table 1 reflection-by-reflection validation (187,800 reflections)
+    └── dec_vs_gsas2_refined.py            #   Reflection-by-reflection GSAS-II validation (187,800 reflections)
 ```
 
 ---
@@ -138,73 +134,24 @@ print('Grid:', tuple(dec.two_theta_grid.shape),
 
 ---
 
-## End-to-End Reproduction Workflow
+## Workflow
 
 ```bash
-# 1. Azimuthally integrate raw 2D beamline images onto the 2,000-bin TTH_GRID (optional if NPZ provided)
-#    Set XRD_RAW_DATA=/path/to/raw_runs and XRD_LABELS=/path/to/reference_csvs
-python src/integrate_real.py --workers 16
-
-# 2. Simulate the 50,000-diffractogram training corpus + causal JSON-LD KGs & build training cache
+# Simulate the 50,000-diffractogram training corpus and build the training cache
 python src/simulate.py 0 50000
 python src/xrd_data.py
 
-# 3. Pretrain the neuro-symbolic model (edit CONFIG['recon_weight']=0.0 in src/train.py for decoder-free ablation)
+# Pretrain the neuro-symbolic model (set recon_weight=0.0 in src/train.py for parameter-only ablation)
 python src/train.py
 
-# 4. Evaluate simulation-trained encoder on experimental data & decompose sim-to-real misfit
+# Integrate raw 2D detector frames (optional; set XRD_RAW_DATA and XRD_LABELS)
+python src/integrate_real.py --workers 16
+
+# Evaluate, run label-free adaptation, and compare against Rietveld reference values
 python src/predict_real.py <path/to/checkpoint.ckpt>
-python src/compare_with_rietveld.py
-python src/rescore_table.py
-
-# 5. Run 600-step label-free adaptation on unlabeled AM diffractograms (wrought runs strictly held out)
 python src/adapt_vw.py <path/to/checkpoint.ckpt> --fix rietveld --arms pure
-python src/compare_with_rietveld.py \
-    --predictions results/adapt_vw/adapt_vw_fixrietveld_predictions_per_frame.csv \
-    --name adapted_encoder
-
-# 6. Run Supplementary Table 1 background ablation & Rietveld initialization benchmark
-python src/ablation_background.py
-python src/init_test.py
-
-# 7. Evaluate 0.16 s (6.25 Hz) single-frame benchmark, rapid-quench burst, and unrefined 3-cycle study
-python src/analyze_beyond_reference.py
-
-# 8. Run symbolic-decoder, prior/noise self-test, & ontology verification checks
-python src/measure_real_noise.py --selftest
-python checks/check_bkg_prior.py --selftest
-python checks/check_rwp48.py
-python checks/check_sim_vs_decoder.py
-python checks/check_kg_ontology.py
-python checks/dec_vs_gsas2_refined.py --skip-gsas2
-
-# 9. Render all publication figures (PDF/PNG/SVG + source_data CSVs in results/figures/)
-python src/make_figures.py
-python src/fig_beyond_reference.py
-python src/fig_detector_geometry.py --tif <path/to/2d_frame.tif>
+python src/compare_with_rietveld.py
 ```
-
----
-
-## Reproducing Paper Figures & Tables
-
-| Paper Item | Description | Script & Command | Primary Output |
-| :--- | :--- | :--- | :--- |
-| **Fig. 1** | Conceptual schematic of synchrotron transmission diffraction cones & rings | Illustrative schematic (not data-generated) | — |
-| **Fig. 2** | Overview of the 4-stage neuro-symbolic approach | `python src/make_figures.py --only graphical_abstract` | `results/figures/graphical_abstract.pdf` |
-| **Fig. 3** | Planar 2D detector transmission geometry, $2\theta$ ring cutoffs & pixel solid angle $\Delta\Omega$ | `python src/fig_detector_geometry.py --tif <frame.tif>` | `results/figures/fig_detector_geometry.pdf` |
-| **Fig. 4** | 1D ConvNeXt encoder (16 $2\theta$ segments) + differentiable GSAS-II symbolic decoder | `python src/make_figures.py --only fig1_architecture` | `results/figures/fig1_architecture.pdf` |
-| **Fig. 5** | Sim-to-real misfit decomposition (physics gap vs. parameter gap) & parameter errors | `python src/make_figures.py --only fig2_decomposition` | `results/figures/fig3_decomposition.pdf` |
-| **Fig. 6** | Experimental diffractogram fits before & after label-free adaptation (AM & unseen wrought) | `python src/make_figures.py --only fig6_fits` | `results/figures/fig6_fits.pdf` |
-| **Fig. 7** | Full thermal-cycle trajectories ($T$, lattice constants, phase fraction) on adapted AM vs. unseen wrought | `python src/make_figures.py --only fig4b_trajectories` | `results/figures/fig4_trajectories.pdf` |
-| **Fig. 8** | Sub-second ($0.16\text{ s}$, $6.25\text{ Hz}$) rapid-quench burst analysis ($T_{\text{s}}$, early $f_\alpha$, two-stage $W_{\text{V}}^\beta$) | `python src/fig_beyond_reference.py --only v14` | `results/figures/fig_v14_quench.pdf` |
-| **Fig. 9** | Zero-label analysis & CCT diagram of unrefined 3-cycle $\beta$-solutionizing study ($1{,}510$ patterns) | `python src/fig_beyond_reference.py --only v32` | `results/figures/fig_v32_cycles.pdf` |
-| **Fig. 10** | Rietveld initialization convergence from simulation-trained encoder vs. CIF starts ($776$ patterns) | `python src/make_figures.py --only fig5_refinement_starts` | `results/figures/fig5_refinement.pdf` |
-| **Supp. Fig. 1** | Held-out simulated test-set $R_{\text{wp}}$ distribution & representative profile fit | `python src/make_figures.py --only fig_test_fit` | `results/figures/fig2_test_fit.pdf` |
-| **Table 1** | Reflection-by-reflection comparison between symbolic decoder and GSAS-II ($187{,}800$ reflections) | `python checks/dec_vs_gsas2_refined.py --skip-gsas2` | `results/decoder_vs_gsas2/summary.txt` |
-| **Table 2** | Effect of coupling the symbolic decoder during training (cluster-bootstrap 95% CIs) | `python src/rescore_table.py` | Formatted table (`stdout`) |
-| **Supp. Table 1** | Label-free physical sampling prior for the $50{,}000$-diffractogram simulated corpus | `src/ti64_sampling_prior.py` (`src/measure_real_noise.py`, `checks/check_bkg_prior.py`) | `corpus/prior_spec.json` |
-| **Supp. Table 2** | Closed-form WLS scale + 7-term Chebyshev background vs. encoder-predicted background | `python src/ablation_background.py` | `results/ablation_background/{summary.txt,si_table.tex}` |
 
 ---
 
